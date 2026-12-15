@@ -1,0 +1,1465 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Python Passo Passo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra comandi in alto, poi griglia 2x2: codice | commento in tempo reale, variabili | consolle.
+   Palette tenue azzurro-salvia su grigio-azzurro, evidenziazioni pesca. */
+:root{
+  --bg:#eef2f5; --panel:#fbfcfd; --ink:#2d3a45; --muted:#6a7b88; --line:#dce4ea;
+  --accent:#7fa6c9; --accent-soft:#dbe8f4; --accent-ink:#2a5a82;
+  --sage-soft:#e1f0e7; --sage-ink:#2f6a4a; --peach-soft:#f8e8d2; --peach-ink:#85572a;
+  --rose-soft:#f6dde0; --rose-ink:#98404e; --code-bg:#f4f7f9; --now:#dfeaf7; --was:#e8f3ec;
+  --k-kw:#7a6cae; --k-str:#4c8a67; --k-num:#a9743a; --k-com:#8a99a5; --k-bi:#3f7fae;
+  --font-ui:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif; --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1b2127; --panel:#232b33; --ink:#dde5ec; --muted:#93a3b0; --line:#35414b;
+  --accent:#7fa6c9; --accent-soft:#2c4157; --accent-ink:#a9cbe8;
+  --sage-soft:#2a4034; --sage-ink:#b5dcc4; --peach-soft:#4a3d2d; --peach-ink:#f0cfa6;
+  --rose-soft:#4d3338; --rose-ink:#f0b8c0; --code-bg:#1e262d; --now:#2c4157; --was:#26392f;
+  --k-kw:#b7aee3; --k-str:#9fd3b4; --k-num:#e0b87c; --k-com:#7f8f9b; --k-bi:#8fc0e8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1b2127; --panel:#232b33; --ink:#dde5ec; --muted:#93a3b0; --line:#35414b;
+  --accent:#7fa6c9; --accent-soft:#2c4157; --accent-ink:#a9cbe8;
+  --sage-soft:#2a4034; --sage-ink:#b5dcc4; --peach-soft:#4a3d2d; --peach-ink:#f0cfa6;
+  --rose-soft:#4d3338; --rose-ink:#f0b8c0; --code-bg:#1e262d; --now:#2c4157; --was:#26392f;
+  --k-kw:#b7aee3; --k-str:#9fd3b4; --k-num:#e0b87c; --k-com:#7f8f9b; --k-bi:#8fc0e8; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.5;
+  padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{flex:none;width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font:700 17px var(--font-mono)}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:0;color:var(--muted);font-size:14px}
+.status{padding:5px 14px;border-radius:999px;font-weight:700;font-size:13px;background:var(--accent-soft);color:var(--accent-ink)}
+.status.run{background:var(--peach-soft);color:var(--peach-ink)}
+.status.end{background:var(--sage-soft);color:var(--sage-ink)}
+.status.bad{background:var(--rose-soft);color:var(--rose-ink)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp.opts{margin-left:auto;gap:8px 16px}
+#examples{max-width:170px}
+.voicebox{display:inline-flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#voice{max-width:200px}
+input[type=range]{width:90px;accent-color:var(--accent)}
+button,select{font:600 14px var(--font-ui);color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){background:var(--code-bg);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.main{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.btn.main:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+.btn.go{background:var(--sage-soft);color:var(--sage-ink);border-color:transparent}
+.btn.go:hover:not(:disabled){background:var(--sage-soft);border-color:var(--sage-ink)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;max-width:100%}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);font-weight:600;cursor:pointer}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);grid-template-areas:"code" "log" "vars" "con"}
+.c-code{grid-area:code}.c-log{grid-area:log}.c-vars{grid-area:vars}.c-con{grid-area:con}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.card>header{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);min-height:50px}
+.card h2{margin:0;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.body{position:relative;height:300px;overflow:auto;min-width:0}
+.c-code .body,.c-log .body{height:360px}
+#codeBody{background:var(--code-bg)}
+#src{position:absolute;inset:0;width:100%;height:100%}
+@media(min-width:720px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"code log" "vars con"}
+  .c-code .body,.c-log .body{height:440px}
+}
+@media(min-width:1180px){
+  .grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1.05fr) minmax(0,.85fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"code log vars" "code log con";height:clamp(600px,calc(100vh - 210px),900px)}
+  .c-code .body,.c-log .body,.c-vars .body,.c-con .body{height:auto;flex:1;min-height:0}
+}
+textarea{width:100%;height:100%;border:0;resize:none;background:var(--code-bg);color:var(--ink);font:400 14px/1.65 var(--font-mono);padding:14px 16px;tab-size:4}
+textarea::placeholder{color:var(--muted)}
+.code{list-style:none;margin:0;padding:8px 0;background:var(--code-bg);min-height:100%;font:400 14px/1.65 var(--font-mono)}
+.code li{display:flex;gap:0;padding:0 14px 0 0;border-left:4px solid transparent}
+.code .ln{flex:none;width:44px;text-align:right;padding-right:12px;color:var(--k-com);user-select:none}
+.code .tx{white-space:pre;flex:1}
+.code li.was{background:var(--was)}
+.code li.now{background:var(--now);border-left-color:var(--accent)}
+.code li.bad{background:var(--rose-soft);border-left-color:var(--rose-ink)}
+.kw{color:var(--k-kw);font-weight:500}.st{color:var(--k-str)}.nm{color:var(--k-num)}.cm{color:var(--k-com);font-style:italic}.bi{color:var(--k-bi)}
+.banner{margin:10px 12px 0;padding:10px 14px;border-radius:12px;background:var(--rose-soft);color:var(--rose-ink);font-size:14px}
+.banner.info{background:var(--sage-soft);color:var(--sage-ink)}
+.empty{padding:22px 20px;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:6px}
+.empty b{color:var(--ink);font-size:15px}
+/* commento */
+.log{padding:12px;display:flex;flex-direction:column;gap:8px}
+.st-card{border:1px solid var(--line);border-radius:14px;padding:9px 12px;background:var(--panel);min-width:0}
+.st-card.next{background:var(--peach-soft);border-color:transparent}
+.st-card.error{background:var(--rose-soft);border-color:transparent;color:var(--rose-ink)}
+.st-card.end{background:var(--sage-soft);border-color:transparent;color:var(--sage-ink)}
+.st-card .hd{display:flex;gap:8px;align-items:baseline;min-width:0;margin-bottom:3px}
+.st-card .rn{flex:none;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.st-card.next .rn{color:var(--peach-ink)}
+.st-card .cs{font:400 12.5px var(--font-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-card p{margin:2px 0;font-size:14.5px}
+.st-card p.m{color:var(--muted)}
+.st-card.next p{color:var(--peach-ink)}
+code{font:500 13px var(--font-mono);background:var(--code-bg);border-radius:6px;padding:1px 6px}
+.st-card.next code{background:rgba(255,255,255,.5);color:inherit}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .st-card.next code{background:rgba(0,0,0,.22)}}
+:root[data-theme="dark"] .st-card.next code{background:rgba(0,0,0,.22)}
+.tag{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:1px 8px;border-radius:999px;background:var(--peach-ink);color:var(--peach-soft);margin-right:6px}
+/* variabili */
+.frames{padding:12px;display:flex;flex-direction:column;gap:10px}
+.frame{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.frame.active{border-color:var(--accent)}
+.frame>h3{margin:0;padding:6px 12px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--code-bg);color:var(--muted)}
+.frame.active>h3{background:var(--accent-soft);color:var(--accent-ink)}
+.vrow{display:grid;grid-template-columns:fit-content(45%) minmax(0,1fr);gap:4px 14px;padding:8px 12px;border-top:1px solid var(--line);align-items:start}
+.vrow.chg{background:var(--peach-soft)}
+.vn{font:600 14px var(--font-mono);overflow-wrap:anywhere}
+.vn small{display:block;font:600 11px var(--font-ui);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.vv{min-width:0;overflow-wrap:anywhere}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{display:flex;flex-direction:column;align-items:stretch;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-width:34px;overflow:hidden}
+.cell i{font:500 10px var(--font-mono);color:var(--muted);background:var(--code-bg);padding:0 6px;font-style:normal}
+.cell span{font:500 13px var(--font-mono);padding:3px 8px}
+.kv{display:flex;flex-direction:column;gap:3px}
+.kv div{display:flex;gap:8px;align-items:baseline;font:500 13px var(--font-mono)}
+.kv b{color:var(--k-bi);font-weight:500}
+.sc{font:500 14px var(--font-mono)}
+/* consolle */
+.con{margin:0;padding:12px 16px;font:400 14px/1.6 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.con .ci{color:var(--k-bi)} .con .ce{color:var(--rose-ink);font-weight:500}
+.caret{display:inline-block;width:8px;height:1em;background:var(--accent);vertical-align:text-bottom;opacity:.7}
+.conform{display:flex;gap:8px;align-items:center;margin:2px 14px 14px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent)}
+.conform .pr{font:600 15px var(--font-mono);color:var(--accent-ink)}
+.conform input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 14px var(--font-mono);padding:6px 4px}
+.conform input:focus-visible{outline:none}
+.conform .btn{padding:6px 12px}
+.foot{padding:8px 16px 10px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.fname{font:600 12px var(--font-ui);text-transform:none;letter-spacing:0;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:2px 10px;margin-left:6px}
+.body.drop{outline:2px dashed var(--accent);outline-offset:-6px;background:var(--accent-soft)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">py</div>
+      <div><h1>Python Passo Passo</h1><p class="sub">Scrivi un programma, eseguilo un'istruzione alla volta e leggi cosa succede.</p></div>
+    </div>
+    <div class="status" id="status">Pronto</div>
+  </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Comandi">
+    <div class="grp">
+      <label class="chk" for="examples">Esempio <select id="examples"></select></label>
+      <button class="btn" id="bLoad" type="button">📂 Carica .py</button>
+      <button class="btn" id="bClear" type="button" title="Cancella tutto il codice">🗑 Svuota</button>
+      <input type="file" id="file" accept=".py,text/x-python,text/plain" hidden>
+    </div>
+    <div class="grp">
+      <button class="btn main" id="bStart" type="button">▶ Avvia</button>
+      <button class="btn go" id="bStep" type="button" title="Scorciatoia: freccia destra">Passo →</button>
+      <button class="btn" id="bAuto" type="button">⏵ Esegui e commenta</button>
+      <button class="btn" id="bAll" type="button">⏭ Fino alla fine</button>
+      <button class="btn" id="bEdit" type="button">✎ Modifica</button>
+    </div>
+    <div class="grp opts">
+      <label class="chk" for="speed">Velocità
+        <select id="speed"><option value="2400">Lenta</option><option value="1300" selected>Media</option><option value="550">Veloce</option><option value="120">Rapidissima</option></select>
+      </label>
+      <label class="chk" for="speak" title="Legge ad alta voce ogni commento durante l'esecuzione automatica"><input type="checkbox" id="speak"> Voce</label>
+      <span class="voicebox" id="voiceBox" hidden>
+        <select id="voice" aria-label="Scegli la voce"></select>
+        <label class="chk" for="rate">Ritmo <input type="range" id="rate" min="0.7" max="1.3" step="0.05" value="1"></label>
+      </span>
+    </div>
+  </div>
+
+  <main class="grid">
+    <section class="card c-code" aria-labelledby="hCode">
+      <header>
+        <h2 id="hCode">Codice <span class="fname" id="fname" hidden></span></h2>
+      </header>
+      <div class="body" id="codeBody">
+        <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Codice Python" placeholder="Scrivi qui il tuo codice Python, oppure trascina qui un file .py"></textarea>
+        <ol class="code" id="view" hidden></ol>
+      </div>
+      <div class="banner" id="err" hidden role="alert"></div>
+      <div class="banner info" id="info" hidden role="status"></div>
+      <p class="hint foot">Supportati: variabili, if/elif/else, for, while, liste, tuple, dizionari, funzioni, f-string, input().</p>
+    </section>
+
+    <section class="card c-log" aria-labelledby="hLog">
+      <header><h2 id="hLog">Commento in tempo reale</h2></header>
+      <div class="body" id="logBody" aria-live="polite">
+        <div class="empty" id="logEmpty"><b>Qui compare la spiegazione.</b><span>Premi «Avvia», poi «Passo avanti» per eseguire una riga alla volta, oppure «Esegui e commenta» per vedere il programma andare avanti da solo mentre ogni riga viene spiegata.</span></div>
+        <div class="log" id="log" hidden></div>
+      </div>
+    </section>
+
+    <section class="card c-vars" aria-labelledby="hVars">
+      <header><h2 id="hVars">Variabili</h2></header>
+      <div class="body" id="varsBody">
+        <div class="empty" id="varsEmpty"><b>Nessuna variabile per ora.</b><span>Quando il programma crea una variabile la vedi qui, con il suo valore. Quello che cambia si colora di pesca.</span></div>
+        <div class="frames" id="vars" hidden></div>
+      </div>
+    </section>
+
+    <section class="card c-con" aria-labelledby="hCon">
+      <header><h2 id="hCon">Consolle</h2></header>
+      <div class="body" id="conBody">
+        <pre class="con" id="con"><span class="hint">L'output di print() e le domande di input() compaiono qui.</span></pre>
+        <form class="conform" id="conForm" hidden>
+          <span class="pr" aria-hidden="true">›</span>
+          <input id="conIn" type="text" autocomplete="off" spellcheck="false" aria-label="Risposta per input()" placeholder="Scrivi qui e premi Invio">
+          <button class="btn go" type="submit">Invia</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+'use strict';
+/* ===== Mini interprete Python (sottoinsieme didattico) ===== */
+class PyErr extends Error{constructor(type,msg,line){super(msg);this.type=type;this.line=line==null?null:line}}
+const fail=(t,m)=>{throw new PyErr(t,m)};
+class Tup{constructor(a){this.a=a}}
+class Func{constructor(name,params,body,env,expr){this.name=name;this.params=params;this.body=body;this.env=env;this.expr=expr||null}}
+class Builtin{constructor(name,fn){this.name=name;this.fn=fn}}
+class TypeObj{constructor(name){this.name=name}}
+class Env{constructor(name,parent){this.name=name;this.parent=parent;this.vars=new Map();this.globals=null;this.sid=0}}
+const typeName=v=>v===null?'NoneType':typeof v==='boolean'?'bool':typeof v==='bigint'?'int':typeof v==='number'?'float':typeof v==='string'?'str':Array.isArray(v)?'list':v instanceof Tup?'tuple':v instanceof PyDict?'dict':v instanceof Func?'function':v instanceof Builtin?'builtin_function_or_method':v instanceof TypeObj?'type':'object';
+class PyDict{
+  constructor(){this.m=new Map()}
+  static key(k){
+    if(typeof k==='bigint')return 'n'+k; if(typeof k==='boolean')return 'n'+(k?1:0);
+    if(typeof k==='number')return Number.isInteger(k)?'n'+k:'f'+k;
+    if(typeof k==='string')return 's'+k; if(k===null)return 'N';
+    if(k instanceof Tup)return 't('+k.a.map(PyDict.key).join(',')+')';
+    fail('TypeError',`il tipo '${typeName(k)}' non può essere usato come chiave di un dizionario`);
+  }
+  get(k){return this.m.get(PyDict.key(k))}
+  set(k,v){this.m.set(PyDict.key(k),[k,v])}
+  has(k){return this.m.has(PyDict.key(k))}
+  del(k){return this.m.delete(PyDict.key(k))}
+  get size(){return this.m.size}
+  entries(){return [...this.m.values()]}
+}
+const isNumLike=v=>typeof v==='bigint'||typeof v==='number'||typeof v==='boolean';
+const toNum=v=>typeof v==='boolean'?(v?1n:0n):v;
+function truthy(v){
+  if(v===null)return false;
+  switch(typeof v){case 'boolean':return v;case 'bigint':return v!==0n;case 'number':return v!==0;case 'string':return v.length>0}
+  if(Array.isArray(v))return v.length>0; if(v instanceof Tup)return v.a.length>0; if(v instanceof PyDict)return v.size>0; return true;
+}
+function fmtFloat(x){
+  if(Number.isNaN(x))return 'nan'; if(!Number.isFinite(x))return x>0?'inf':'-inf';
+  if(Number.isInteger(x)){ if(Math.abs(x)<1e16)return Object.is(x,-0)?'-0.0':x.toFixed(1); return x.toExponential().replace(/e([+-])(\d)$/,'e$10$2'); }
+  return String(x).replace(/e([+-])(\d)$/,'e$10$2');
+}
+function reprStr(s){
+  const q=s.includes("'")&&!s.includes('"')?'"':"'"; let o='';
+  for(const ch of s){ if(ch==='\\')o+='\\\\'; else if(ch==='\n')o+='\\n'; else if(ch==='\t')o+='\\t'; else if(ch===q)o+='\\'+ch; else o+=ch }
+  return q+o+q;
+}
+function repr(v,d=0){
+  if(d>6)return '...'; if(v===null)return 'None';
+  switch(typeof v){case 'boolean':return v?'True':'False';case 'bigint':return v.toString();case 'number':return fmtFloat(v);case 'string':return reprStr(v)}
+  if(Array.isArray(v))return '['+v.map(x=>repr(x,d+1)).join(', ')+']';
+  if(v instanceof Tup)return v.a.length===1?'('+repr(v.a[0],d+1)+',)':'('+v.a.map(x=>repr(x,d+1)).join(', ')+')';
+  if(v instanceof PyDict)return '{'+v.entries().map(([k,x])=>repr(k,d+1)+': '+repr(x,d+1)).join(', ')+'}';
+  if(v instanceof Func)return `<function ${v.name}>`; if(v instanceof Builtin)return `<built-in function ${v.name}>`;
+  if(v instanceof TypeObj)return `<class '${v.name}'>`; return String(v);
+}
+const str=v=>typeof v==='string'?v:repr(v);
+function eq(a,b){
+  if(isNumLike(a)&&isNumLike(b))return toNum(a)==toNum(b);
+  if(typeof a==='string'||typeof b==='string'||a===null||b===null)return a===b;
+  if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));
+  if(a instanceof Tup&&b instanceof Tup)return eq(a.a,b.a);
+  if(a instanceof PyDict&&b instanceof PyDict)return a.size===b.size&&a.entries().every(([k,v])=>{const e=b.get(k);return e&&eq(v,e[1])});
+  return a===b;
+}
+function cmp(a,b,op){
+  if(isNumLike(a)&&isNumLike(b)){const x=toNum(a),y=toNum(b);return x<y?-1:x>y?1:0}
+  if(typeof a==='string'&&typeof b==='string')return a<b?-1:a>b?1:0;
+  const la=Array.isArray(a)?a:a instanceof Tup?a.a:null, lb=Array.isArray(b)?b:b instanceof Tup?b.a:null;
+  if(la&&lb&&Array.isArray(a)===Array.isArray(b)){
+    for(let i=0;i<Math.min(la.length,lb.length);i++){ if(!eq(la[i],lb[i]))return cmp(la[i],lb[i],op) }
+    return la.length<lb.length?-1:la.length>lb.length?1:0;
+  }
+  fail('TypeError',`l'operatore '${op||'<'}' non funziona tra '${typeName(a)}' e '${typeName(b)}'`);
+}
+function binop(op,a,b){
+  if(op==='+'){
+    if(typeof a==='string'&&typeof b==='string')return a+b;
+    if(Array.isArray(a)&&Array.isArray(b))return a.concat(b);
+    if(a instanceof Tup&&b instanceof Tup)return new Tup(a.a.concat(b.a));
+  }
+  if(op==='*'){
+    let s=null,n=null;
+    if(typeof a==='string'||Array.isArray(a)||a instanceof Tup){s=a;n=b}else if(typeof b==='string'||Array.isArray(b)||b instanceof Tup){s=b;n=a}
+    if(s!==null&&(typeof n==='bigint'||typeof n==='boolean')){
+      const c=Math.max(Number(toNum(n)),0);
+      if(typeof s==='string')return s.repeat(c);
+      if(Array.isArray(s)){let r=[];for(let i=0;i<c;i++)r=r.concat(s);return r}
+      return new Tup(binop('*',s.a,n));
+    }
+  }
+  if(isNumLike(a)&&isNumLike(b)){
+    const A=toNum(a),B=toNum(b);
+    if(typeof A==='bigint'&&typeof B==='bigint'){
+      switch(op){
+        case '+':return A+B; case '-':return A-B; case '*':return A*B;
+        case '/': if(B===0n)fail('ZeroDivisionError','divisione per zero'); return Number(A)/Number(B);
+        case '//':{ if(B===0n)fail('ZeroDivisionError','divisione per zero'); let q=A/B; if(A%B!==0n&&((A<0n)!==(B<0n)))q-=1n; return q}
+        case '%':{ if(B===0n)fail('ZeroDivisionError','resto della divisione per zero'); let r=A%B; if(r!==0n&&((r<0n)!==(B<0n)))r+=B; return r}
+        case '**': if(B>=0n){ if(B>100000n)fail('OverflowError','esponente troppo grande'); return A**B } return Math.pow(Number(A),Number(B));
+      }
+    }else{
+      const x=Number(A),y=Number(B);
+      switch(op){
+        case '+':return x+y; case '-':return x-y; case '*':return x*y;
+        case '/': if(y===0)fail('ZeroDivisionError','divisione per zero'); return x/y;
+        case '//': if(y===0)fail('ZeroDivisionError','divisione per zero'); return Math.floor(x/y);
+        case '%':{ if(y===0)fail('ZeroDivisionError','resto della divisione per zero'); const r=x%y; return r!==0&&((r<0)!==(y<0))?r+y:r}
+        case '**': return Math.pow(x,y);
+      }
+    }
+  }
+  fail('TypeError',`l'operazione '${op}' non funziona tra '${typeName(a)}' e '${typeName(b)}'`);
+}
+function iterList(v){
+  if(Array.isArray(v))return v; if(typeof v==='string')return [...v]; if(v instanceof Tup)return v.a;
+  if(v instanceof PyDict)return v.entries().map(e=>e[0]);
+  fail('TypeError',`un oggetto di tipo '${typeName(v)}' non si può scorrere`);
+}
+function idxNorm(i,len,what){
+  if(typeof i==='boolean')i=i?1n:0n;
+  if(typeof i!=='bigint')fail('TypeError',`gli indici devono essere numeri interi, non '${typeName(i)}'`);
+  let k=Number(i); if(k<0)k+=len;
+  if(k<0||k>=len)fail('IndexError',`indice fuori dall'intervallo (${what} di ${len} element${len===1?'o':'i'})`);
+  return k;
+}
+function getIndex(o,i){
+  if(o instanceof PyDict){const e=o.get(i); if(!e)fail('KeyError',`chiave non trovata: ${repr(i)}`); return e[1]}
+  if(typeof o==='string')return o[idxNorm(i,o.length,'stringa')];
+  if(Array.isArray(o))return o[idxNorm(i,o.length,'lista')];
+  if(o instanceof Tup)return o.a[idxNorm(i,o.a.length,'tupla')];
+  fail('TypeError',`un oggetto di tipo '${typeName(o)}' non supporta le parentesi quadre`);
+}
+function setIndex(o,i,v){
+  if(o instanceof PyDict){o.set(i,v);return}
+  if(Array.isArray(o)){o[idxNorm(i,o.length,'lista')]=v;return}
+  fail('TypeError',`'${typeName(o)}' non si può modificare con l'assegnazione a un indice`);
+}
+function sliceIdx(len,lo,hi,st){
+  const step=st===null?1:Number(toNum(st)); if(step===0)fail('ValueError','il passo dello slice non può essere zero');
+  const L=lo===null?null:Number(toNum(lo)), H=hi===null?null:Number(toNum(hi)); const out=[];
+  if(step>0){
+    let a=L===null?0:L, b=H===null?len:H;
+    a=a<0?Math.max(a+len,0):Math.min(a,len); b=b<0?Math.max(b+len,0):Math.min(b,len);
+    for(let i=a;i<b;i+=step)out.push(i);
+  }else{
+    let a=L===null?len-1:L, b=H===null?-1:H;
+    if(L!==null)a=a<0?Math.max(a+len,-1):Math.min(a,len-1);
+    if(H!==null)b=b<0?Math.max(b+len,-1):Math.min(b,len-1);
+    for(let i=a;i>b;i+=step)out.push(i);
+  }
+  return out;
+}
+function getSlice(o,lo,hi,st){
+  const seq=typeof o==='string'||Array.isArray(o)?o:o instanceof Tup?o.a:fail('TypeError',`'${typeName(o)}' non supporta gli slice`);
+  const idx=sliceIdx(seq.length,lo,hi,st);
+  if(typeof o==='string')return idx.map(i=>o[i]).join('');
+  const r=idx.map(i=>seq[i]); return o instanceof Tup?new Tup(r):r;
+}
+function contains(c,x){
+  if(typeof c==='string'){ if(typeof x!=='string')fail('TypeError',"con 'in' su una stringa serve una stringa a sinistra"); return c.includes(x) }
+  if(Array.isArray(c))return c.some(y=>eq(y,x)); if(c instanceof Tup)return c.a.some(y=>eq(y,x)); if(c instanceof PyDict)return c.has(x);
+  fail('TypeError',`'${typeName(c)}' non supporta 'in'`);
+}
+function fmtSpec(v,spec){
+  if(!spec)return str(v);
+  const m=/^(?:(.)?([<>^=]))?([+\- ])?(0)?(\d+)?([,_])?(?:\.(\d+))?([bdfsxXeEg%])?$/.exec(spec);
+  if(!m)fail('ValueError',`formato non valido: '${spec}'`);
+  const [,fill,align,sign,zero,width,comma,prec,type]=m; let s; const isN=isNumLike(v);
+  if(type==='d'){ if(typeof v==='number')fail('ValueError',"il formato 'd' non vale per un float"); s=String(toNum(v)) }
+  else if('feE%g'.includes(type||'#')){
+    if(!isN)fail('ValueError',`il formato '${type}' richiede un numero`);
+    const x=Number(toNum(v)),p=prec===undefined?6:+prec;
+    s=type==='f'?x.toFixed(p):type==='%'?(x*100).toFixed(p)+'%':type==='g'?String(+x.toPrecision(p||1)):x.toExponential(p).replace(/e([+-])(\d)$/,'e$10$2');
+    if(type==='E')s=s.toUpperCase();
+  }else if(type==='x'||type==='X'||type==='b'){ s=toNum(v).toString(type==='b'?2:16); if(type==='X')s=s.toUpperCase() }
+  else if(isN&&prec!==undefined&&typeof toNum(v)==='number')s=String(+Number(v).toPrecision(+prec));
+  else{ s=str(v); if(prec!==undefined&&typeof v==='string')s=s.slice(0,+prec) }
+  if(isN&&(sign==='+'||sign===' ')&&!s.startsWith('-'))s=sign+s;
+  if(comma&&isN){const mm=/^([+\- ]?)(\d+)(.*)$/.exec(s); if(mm)s=mm[1]+mm[2].replace(/\B(?=(\d{3})+(?!\d))/g,comma)+mm[3]}
+  if(width!==undefined){
+    const w=+width; let al=align||(isN?'>':'<'),f=fill||' '; if(zero&&!align){f='0';al='='}
+    if(s.length<w){
+      const pad=w-s.length;
+      if(al==='<')s=s+f.repeat(pad); else if(al==='>')s=f.repeat(pad)+s;
+      else if(al==='^'){const l=Math.floor(pad/2); s=f.repeat(l)+s+f.repeat(pad-l)}
+      else{const mm=/^([+\- ]?)(.*)$/.exec(s); s=mm[1]+f.repeat(pad)+mm[2]}
+    }
+  }
+  return s;
+}
+function unesc(s){
+  return s.replace(/\\(.)/gs,(m,c)=>c==='n'?'\n':c==='t'?'\t':c==='\\'?'\\':c==="'"?"'":c==='"'?'"':c==='0'?'\0':c==='\n'?'':m);
+}
+
+/* ===== Tokenizer ===== */
+const KW=new Set(['if','elif','else','while','for','in','def','return','break','continue','pass','and','or','not','is','None','True','False','global','lambda','import','from','del']);
+const OPS3=['**=','//='],OPS2=['**','//','==','!=','<=','>=','+=','-=','*=','/=','%=','->'];
+function tokenize(src){
+  src=src.replace(/\r\n?/g,'\n');
+  const T=[],ind=[0]; let i=0,line=1,depth=0,atStart=true;
+  const push=(t,v,s,e)=>T.push({t,v,line,pos:s,end:e});
+  const NUM=/(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y, NAME=/[A-Za-z_\u00C0-\uFFFF][\w\u00C0-\uFFFF]*/y, STR=/([fFrRbB]{0,2})('''|"""|'|")/y;
+  while(i<src.length){
+    if(atStart&&depth===0){
+      let j=i,w=0;
+      while(j<src.length&&(src[j]===' '||src[j]==='\t')){w+=src[j]==='\t'?4:1;j++}
+      if(j>=src.length)break;
+      if(src[j]==='\n'){i=j+1;line++;continue}
+      if(src[j]==='#'){while(j<src.length&&src[j]!=='\n')j++;i=j;continue}
+      if(w>ind[ind.length-1]){ind.push(w);push('indent',null,j,j)}
+      else{ while(w<ind[ind.length-1]){ind.pop();push('dedent',null,j,j)} if(w!==ind[ind.length-1])throw new PyErr('IndentationError','il rientro non è coerente con quello delle righe precedenti',line) }
+      i=j;atStart=false;
+    }
+    const c=src[i];
+    if(c==='\n'){ if(depth===0){push('nl',null,i,i+1);atStart=true} i++;line++;continue }
+    if(c===' '||c==='\t'){i++;continue}
+    if(c==='#'){while(i<src.length&&src[i]!=='\n')i++;continue}
+    if(c==='\\'&&src[i+1]==='\n'){i+=2;line++;continue}
+    STR.lastIndex=i; let m=STR.exec(src);
+    if(m){
+      const pre=m[1].toLowerCase(),q=m[2],triple=q.length===3; let k=i+m[0].length; const start=k, l0=line;
+      for(;;){
+        if(k>=src.length)throw new PyErr('SyntaxError','stringa non chiusa: manca la virgoletta finale',l0);
+        if(src[k]==='\\'){ if(src[k+1]==='\n')line++; k+=2; continue }
+        if(src.startsWith(q,k))break;
+        if(src[k]==='\n'){ if(!triple)throw new PyErr('SyntaxError','stringa non chiusa: manca la virgoletta finale',l0); line++ }
+        k++;
+      }
+      const body=src.slice(start,k);
+      T.push({t:pre.includes('f')?'fstr':'str',v:pre.includes('f')?body:(pre.includes('r')?body:unesc(body)),line:l0,pos:i,end:k+q.length});
+      i=k+q.length; continue;
+    }
+    if(/\d/.test(c)||(c==='.'&&/\d/.test(src[i+1]||''))){
+      NUM.lastIndex=i; m=NUM.exec(src); const s=m[0];
+      push('num',/[.eE]/.test(s)?Number(s):BigInt(s),i,i+s.length); i+=s.length; continue;
+    }
+    NAME.lastIndex=i; m=NAME.exec(src);
+    if(m){ push(KW.has(m[0])?'kw':'name',m[0],i,i+m[0].length); i+=m[0].length; continue }
+    const o3=src.substr(i,3),o2=src.substr(i,2);
+    if(OPS3.includes(o3)){push('op',o3,i,i+3);i+=3;continue}
+    if(OPS2.includes(o2)){push('op',o2,i,i+2);i+=2;continue}
+    if('+-*/%<>=()[]{},:.;'.includes(c)){
+      if('([{'.includes(c))depth++; else if(')]}'.includes(c))depth=Math.max(0,depth-1);
+      push('op',c,i,i+1);i++;continue;
+    }
+    throw new PyErr('SyntaxError',`carattere non valido: '${c}'`,line);
+  }
+  if(T.length&&T[T.length-1].t!=='nl')push('nl',null,src.length,src.length);
+  while(ind.length>1){ind.pop();push('dedent',null,src.length,src.length)}
+  push('eof',null,src.length,src.length);
+  return T;
+}
+
+/* ===== Parser ===== */
+function parseF(raw,line){
+  const out=[]; let lit='',i=0; const flush=()=>{if(lit){out.push(unesc(lit));lit=''}};
+  while(i<raw.length){
+    const ch=raw[i];
+    if(ch==='{'){
+      if(raw[i+1]==='{'){lit+='{';i+=2;continue}
+      flush(); let d=0,j=i+1,q=null;
+      for(;j<raw.length;j++){
+        const x=raw[j]; if(q){if(x===q)q=null;continue}
+        if(x==='"'||x==="'"){q=x;continue}
+        if('([{'.includes(x))d++; else if(')]}'.includes(x)){ if(d===0&&x==='}')break; d-- }
+      }
+      if(j>=raw.length)throw new PyErr('SyntaxError',"nella f-string manca '}'",line);
+      const body=raw.slice(i+1,j); i=j+1;
+      let cut=-1,dd=0,qq=null;
+      for(let k=0;k<body.length;k++){
+        const x=body[k]; if(qq){if(x===qq)qq=null;continue}
+        if(x==='"'||x==="'"){qq=x;continue}
+        if('([{'.includes(x))dd++; else if(')]}'.includes(x))dd--;
+        else if(dd===0&&(x===':'||(x==='!'&&body[k+1]!=='='))){cut=k;break}
+      }
+      let expr=body,spec='',conv=null;
+      if(cut>=0){expr=body.slice(0,cut); const rest=body.slice(cut); if(rest[0]==='!'){conv=rest[1];spec=rest.slice(2).replace(/^:/,'')}else spec=rest.slice(1)}
+      let dbg=null; const mm=/^(.*[^=!<>])=\s*$/.exec(expr); if(mm){dbg=expr.trim();expr=mm[1]}
+      const p=new Parser(expr.trim()); const e=p.testList();
+      if(p.c.t!=='nl'&&p.c.t!=='eof')throw new PyErr('SyntaxError','espressione non valida dentro la f-string',line);
+      out.push({e,conv,spec,dbg}); continue;
+    }
+    if(ch==='}'){ if(raw[i+1]==='}'){lit+='}';i+=2;continue} throw new PyErr('SyntaxError',"nella f-string c'è una '}' senza la '{'",line) }
+    lit+=ch;i++;
+  }
+  flush(); return out;
+}
+class Parser{
+  constructor(src){this.src=src;this.t=tokenize(src);this.p=0}
+  get c(){return this.t[this.p]}
+  span(a){return this.src.slice(a,this.t[this.p-1].end)}
+  isOp(v){return this.c.t==='op'&&this.c.v===v}
+  isKw(v){return this.c.t==='kw'&&this.c.v===v}
+  op(v){if(this.isOp(v)){this.p++;return true}return false}
+  kw(v){if(this.isKw(v)){this.p++;return true}return false}
+  needOp(v,why){if(!this.op(v))this.bad(why||`mi aspettavo '${v}'`)}
+  needKw(v,why){if(!this.kw(v))this.bad(why||`mi aspettavo '${v}'`)}
+  bad(m){throw new PyErr('SyntaxError',m,this.c.line)}
+  program(){const out=[];while(this.c.t!=='eof'){if(this.c.t==='nl'){this.p++;continue}out.push(...this.stmt())}return out}
+  stmt(){
+    const c=this.c;
+    if(c.t==='indent')throw new PyErr('IndentationError','rientro inatteso: questa riga è rientrata più del dovuto',c.line);
+    if(c.t==='kw'){switch(c.v){case 'if':return [this.ifS()];case 'while':return [this.whileS()];case 'for':return [this.forS()];case 'def':return [this.defS()];case 'elif':case 'else':this.bad(`'${c.v}' senza un 'if' corrispondente`)}}
+    const out=[this.simple()];
+    while(this.op(';')){ if(this.c.t==='nl'||this.c.t==='eof')break; out.push(this.simple()) }
+    if(this.c.t==='nl')this.p++; else if(this.c.t!=='eof')this.bad('istruzione non valida: controlla virgole, parentesi e operatori');
+    return out;
+  }
+  block(){
+    this.needOp(':',"manca il ':' alla fine della riga");
+    if(this.c.t==='nl'){
+      this.p++; while(this.c.t==='nl')this.p++;
+      if(this.c.t!=='indent')throw new PyErr('IndentationError','dopo i due punti serve un blocco rientrato',this.c.line);
+      this.p++; const out=[];
+      while(this.c.t!=='dedent'&&this.c.t!=='eof'){ if(this.c.t==='nl'){this.p++;continue} out.push(...this.stmt()) }
+      if(this.c.t==='dedent')this.p++;
+      return out;
+    }
+    return this.stmt();
+  }
+  ifS(){
+    const t=this.c,isElif=t.v==='elif'; this.p++; const a=this.c.pos; const cond=this.test(); const csrc=this.span(a); const body=this.block(); let orelse=[];
+    if(this.isKw('elif'))orelse=[this.ifS()]; else if(this.kw('else'))orelse=this.block();
+    return {k:'if',cond,csrc,body,orelse,line:t.line,elif:isElif};
+  }
+  whileS(){const t=this.c;this.p++;const a=this.c.pos;const cond=this.test();const csrc=this.span(a);const body=this.block();return {k:'while',cond,csrc,body,line:t.line}}
+  forS(){
+    const t=this.c; this.p++; let a=this.c.pos; const target=this.targets(); const tsrc=this.span(a);
+    this.needKw('in',"nel ciclo for manca la parola 'in'"); a=this.c.pos; const iter=this.testList(); const isrc=this.span(a);
+    const body=this.block(); return {k:'for',target,tsrc,iter,isrc,body,line:t.line};
+  }
+  defS(){
+    const t=this.c; this.p++; const nm=this.c; if(nm.t!=='name')this.bad('manca il nome della funzione'); this.p++;
+    this.needOp('(',"dopo il nome della funzione serve '('"); const params=[];
+    while(!this.isOp(')')){
+      const pn=this.c; if(pn.t!=='name')this.bad('nome del parametro non valido'); this.p++;
+      if(this.op(':'))this.or(); let def=null; if(this.op('='))def=this.test();
+      params.push({name:pn.v,def}); if(!this.op(','))break;
+    }
+    this.needOp(')',"manca ')' dopo i parametri"); if(this.op('->'))this.or();
+    const body=this.block(); return {k:'def',name:nm.v,params,body,line:t.line};
+  }
+  simple(){
+    const t=this.c,a=t.pos;
+    if(t.t==='kw'){
+      switch(t.v){
+        case 'return':{this.p++;let v=null,vsrc='';if(this.c.t!=='nl'&&this.c.t!=='eof'&&!this.isOp(';')){const b=this.c.pos;v=this.testList();vsrc=this.span(b)}return {k:'return',value:v,vsrc,line:t.line}}
+        case 'break':case 'continue':case 'pass':this.p++;return {k:t.v,line:t.line};
+        case 'global':{this.p++;const names=[];do{const n=this.c;if(n.t!=='name')this.bad('dopo global serve un nome');this.p++;names.push(n.v)}while(this.op(','));return {k:'global',names,line:t.line}}
+        case 'del':{this.p++;const f=this.testList();return {k:'del',targets:f.k==='tuple'?f.items:[f],tsrc:this.span(a).replace(/^del\s+/,''),line:t.line}}
+        case 'import':case 'from':this.bad('import non è disponibile in questa versione: usa le funzioni già presenti (print, len, range...)');
+      }
+    }
+    const first=this.testList(); const tsrc=this.span(a);
+    if(this.isOp('=')){
+      const targets=[first]; let value=null,vsrc='';
+      while(this.op('=')){const b=this.c.pos;const v=this.testList();if(this.isOp('='))targets.push(v);else{value=v;vsrc=this.span(b)}}
+      return {k:'assign',targets,tsrc,value,vsrc,line:t.line};
+    }
+    if(this.c.t==='op'&&['+=','-=','*=','/=','//=','%=','**='].includes(this.c.v)){
+      const op=this.c.v.slice(0,-1); this.p++; const b=this.c.pos; const value=this.testList();
+      return {k:'aug',target:first,op,tsrc,value,vsrc:this.span(b),line:t.line};
+    }
+    return {k:'expr',e:first,src:this.span(a),line:t.line};
+  }
+  targets(){
+    const first=this.tgt(); if(!this.isOp(','))return first; const items=[first];
+    while(this.op(',')){ if(this.isKw('in')||this.isOp('='))break; items.push(this.tgt()) }
+    return {k:'tuple',items};
+  }
+  tgt(){ if(this.isOp('(')){this.p++;const t=this.targets();this.needOp(')');return t} return this.postfix() }
+  testList(){
+    const first=this.test(); if(!this.isOp(','))return first; const items=[first];
+    while(this.op(',')){ const c=this.c; if(c.t==='nl'||c.t==='eof'||(c.t==='op'&&[')',']','}','=',':',';'].includes(c.v)))break; items.push(this.test()) }
+    return {k:'tuple',items};
+  }
+  test(){
+    if(this.isKw('lambda'))return this.lambda();
+    const e=this.or();
+    if(this.isKw('if')){this.p++;const cond=this.or();this.needKw('else',"nell'espressione condizionale manca 'else'");const alt=this.test();return {k:'ifexp',cond,a:e,b:alt}}
+    return e;
+  }
+  lambda(){
+    this.p++; const params=[];
+    while(!this.isOp(':')){const n=this.c;if(n.t!=='name')this.bad('parametro lambda non valido');this.p++;let def=null;if(this.op('='))def=this.or();params.push({name:n.v,def});if(!this.op(','))break}
+    this.needOp(':',"nella lambda manca ':'"); return {k:'lambda',params,body:this.test()};
+  }
+  or(){let l=this.and();while(this.kw('or'))l={k:'bool',op:'or',l,r:this.and()};return l}
+  and(){let l=this.not();while(this.kw('and'))l={k:'bool',op:'and',l,r:this.not()};return l}
+  not(){if(this.kw('not'))return {k:'not',e:this.not()};return this.cmpE()}
+  cmpE(){
+    const first=this.arith(),ops=[];
+    for(;;){
+      const c=this.c; let op=null;
+      if(c.t==='op'&&['<','>','==','!=','<=','>='].includes(c.v)){op=c.v;this.p++}
+      else if(this.isKw('in')){op='in';this.p++}
+      else if(this.isKw('not')&&this.t[this.p+1].t==='kw'&&this.t[this.p+1].v==='in'){op='not in';this.p+=2}
+      else if(this.isKw('is')){this.p++;op='is';if(this.kw('not'))op='is not'}
+      else break;
+      ops.push([op,this.arith()]);
+    }
+    return ops.length?{k:'cmp',first,ops}:first;
+  }
+  arith(){let l=this.term();while(this.c.t==='op'&&(this.c.v==='+'||this.c.v==='-')){const op=this.c.v;this.p++;l={k:'bin',op,l,r:this.term()}}return l}
+  term(){let l=this.factor();while(this.c.t==='op'&&['*','/','//','%'].includes(this.c.v)){const op=this.c.v;this.p++;l={k:'bin',op,l,r:this.factor()}}return l}
+  factor(){if(this.c.t==='op'&&(this.c.v==='-'||this.c.v==='+')){const op=this.c.v;this.p++;return {k:'unary',op,e:this.factor()}}return this.power()}
+  power(){const b=this.postfix();if(this.op('**'))return {k:'bin',op:'**',l:b,r:this.factor()};return b}
+  postfix(){
+    const a=this.c.pos; let e=this.atom();
+    for(;;){
+      const c=this.c; if(c.t!=='op')break;
+      if(c.v==='('){this.p++;const {args,kws}=this.args();e={k:'call',f:e,args,kws,line:c.line,src:this.span(a)}}
+      else if(c.v==='['){this.p++;const i=this.subscript();this.needOp(']',"manca ']'");e={k:'index',o:e,i}}
+      else if(c.v==='.'){this.p++;const n=this.c;if(n.t!=='name')this.bad('dopo il punto serve un nome');this.p++;e={k:'attr',o:e,name:n.v}}
+      else break;
+    }
+    return e;
+  }
+  args(){
+    const args=[],kws=[];
+    while(!this.isOp(')')){
+      if(this.c.t==='name'&&this.t[this.p+1].t==='op'&&this.t[this.p+1].v==='='){const n=this.c.v;this.p+=2;kws.push([n,this.test()])}
+      else{const e=this.test();args.push(this.isKw('for')?{k:'listcomp',e,clauses:this.clauses()}:e)}
+      if(!this.op(','))break;
+    }
+    this.needOp(')',"manca la parentesi chiusa ')'"); return {args,kws};
+  }
+  clauses(){
+    const cl=[];
+    while(this.isKw('for')||this.isKw('if')){
+      if(this.kw('for')){const target=this.targets();this.needKw('in');cl.push({target,iter:this.or()})}
+      else{this.p++;cl.push({cond:this.or()})}
+    }
+    return cl;
+  }
+  subscript(){
+    let lo=null; if(!this.isOp(':'))lo=this.test();
+    if(this.op(':')){let hi=null,st=null;if(!this.isOp(':')&&!this.isOp(']'))hi=this.test();if(this.op(':')){if(!this.isOp(']'))st=this.test()}return {k:'slice',lo,hi,st}}
+    return lo;
+  }
+  strings(){
+    const parts=[]; let lit=true;
+    while(this.c.t==='str'||this.c.t==='fstr'){const t=this.c;this.p++;if(t.t==='str')parts.push(t.v);else{lit=false;parts.push(...parseF(t.v,t.line))}}
+    return lit?{k:'lit',v:parts.join('')}:{k:'fstr',parts};
+  }
+  atom(){
+    const c=this.c;
+    switch(c.t){
+      case 'num':this.p++;return {k:'lit',v:c.v};
+      case 'str':case 'fstr':return this.strings();
+      case 'name':this.p++;return {k:'name',id:c.v,line:c.line};
+      case 'kw':if(c.v==='True'||c.v==='False'||c.v==='None'){this.p++;return {k:'lit',v:c.v==='None'?null:c.v==='True'}}break;
+      case 'op':
+        if(c.v==='('){
+          this.p++; if(this.op(')'))return {k:'tuple',items:[]};
+          const first=this.test();
+          if(this.isKw('for')){const n={k:'listcomp',e:first,clauses:this.clauses()};this.needOp(')');return n}
+          if(this.isOp(',')){const items=[first];while(this.op(',')){if(this.isOp(')'))break;items.push(this.test())}this.needOp(')',"manca ')'");return {k:'tuple',items}}
+          this.needOp(')',"manca la parentesi chiusa ')'"); return first;
+        }
+        if(c.v==='['){
+          this.p++; if(this.op(']'))return {k:'list',items:[]};
+          const first=this.test();
+          if(this.isKw('for')){const n={k:'listcomp',e:first,clauses:this.clauses()};this.needOp(']',"manca ']'");return n}
+          const items=[first]; while(this.op(',')){if(this.isOp(']'))break;items.push(this.test())}
+          this.needOp(']',"manca la parentesi quadra chiusa ']'"); return {k:'list',items};
+        }
+        if(c.v==='{'){
+          this.p++; const pairs=[];
+          while(!this.isOp('}')){const k=this.test();this.needOp(':',"nel dizionario serve ':' tra chiave e valore");pairs.push([k,this.test()]);if(!this.op(','))break}
+          this.needOp('}',"manca la graffa chiusa '}'"); return {k:'dict',pairs};
+        }
+    }
+    this.bad(c.t==='nl'||c.t==='eof'?"l'espressione è incompleta":`non capisco '${c.v==null?c.t:c.v}' in questo punto`);
+  }
+}
+function hasCall(n){
+  if(!n||typeof n!=='object')return false; if(n.k==='call')return true;
+  for(const key in n){ if(key==='src'||key==='line')continue; const v=n[key]; if(v&&typeof v==='object'&&hasCall(v))return true }
+  return false;
+}
+function describe(s,again){
+  switch(s.k){
+    case 'assign':return `Calcola \`${s.vsrc}\` e salva il risultato in \`${s.tsrc}\`.`;
+    case 'aug':return `Aggiorna \`${s.tsrc}\` applicando \`${s.op}\` con \`${s.vsrc}\`.`;
+    case 'expr':return s.e.k==='call'&&s.e.f.k==='name'&&s.e.f.id==='print'?`Chiama \`print\` per scrivere nella consolle: \`${s.src}\`.`:s.e.k==='call'?`Esegue la chiamata \`${s.src}\`.`:`Valuta l'espressione \`${s.src}\`.`;
+    case 'if':return s.elif?`Controlla la condizione alternativa \`${s.csrc}\` (elif).`:`Controlla se \`${s.csrc}\` è vera: se sì entra nel blocco, altrimenti lo salta.`;
+    case 'while':return again?`Torna all'inizio del ciclo e ricontrolla \`${s.csrc}\`.`:`Inizia il ciclo while: ripete il blocco finché \`${s.csrc}\` è vera.`;
+    case 'for':return again?`Passa al prossimo elemento di \`${s.isrc}\` (oppure esce se sono finiti).`:`Inizia il ciclo for: dà a \`${s.tsrc}\` un elemento alla volta di \`${s.isrc}\`.`;
+    case 'def':return `Definisce la funzione \`${s.name}(${s.params.map(p=>p.name).join(', ')})\`. Il corpo non viene eseguito adesso.`;
+    case 'return':return s.value?`Termina la funzione restituendo \`${s.vsrc}\`.`:'Termina la funzione senza restituire nulla.';
+    case 'del':return `Elimina \`${s.tsrc}\` (una variabile o un elemento di lista/dizionario).`;
+    case 'break':return 'Interrompe subito il ciclo.';
+    case 'continue':return 'Salta al prossimo giro del ciclo.';
+    case 'pass':return 'Non fa nulla: serve solo a riempire un blocco.';
+    case 'global':return `Dichiara che ${s.names.map(n=>'`'+n+'`').join(', ')} sono variabili globali.`;
+  }
+  return '';
+}
+
+/* ===== Builtin e metodi ===== */
+const toInt=(v,n)=>{if(typeof v==='boolean')return v?1n:0n;if(typeof v!=='bigint')fail('TypeError',`${n||'il valore'} deve essere un intero, non '${typeName(v)}'`);return v};
+function* minmax(a,kw,I,env,sign){
+  const items=a.length===1?iterList(a[0]):a; if(!items.length)fail('ValueError','min() e max() non funzionano su una sequenza vuota');
+  const keys=[]; for(const x of items)keys.push(kw.key?yield* I.callFn(kw.key,[x],{},env):x);
+  let b=0; for(let i=1;i<items.length;i++){ if(sign*cmp(keys[i],keys[b])>0)b=i } return items[b];
+}
+const BI={
+  print(a,kw,I,env){
+    const sep=kw.sep==null?' ':str(kw.sep),end=kw.end==null?'\n':str(kw.end); const t=a.map(str).join(sep)+end;
+    I.out.push({k:'out',t}); const shown=t.replace(/\n$/,'').replace(/`/g,'´');
+    I.note(env.sid,shown===''?'Scrive una riga vuota nella consolle.':`Scrive nella consolle: \`${shown}\``); return null;
+  },
+  *input(a,kw,I,env){
+    const p=a.length?str(a[0]):''; if(p)I.out.push({k:'out',t:p});
+    let v;
+    if(I.sp<I.stdin.length)v=I.stdin[I.sp++];
+    else if(I.interactive){v=yield {need:'input',sid:env.sid}; v=String(v==null?'':v)}
+    else fail('EOFError',"input() non ha trovato nessun valore da leggere");
+    I.out.push({k:'in',t:v+'\n'});
+    I.note(env.sid,`\`input()\` legge il testo \`${v.replace(/`/g,'´')}\` (è sempre una stringa).`); return v;
+  },
+  len(a){const v=a[0];if(typeof v==='string'||Array.isArray(v))return BigInt(v.length);if(v instanceof Tup)return BigInt(v.a.length);if(v instanceof PyDict)return BigInt(v.size);fail('TypeError',`'${typeName(v)}' non ha una lunghezza`)},
+  range(a){
+    let s=0n,e,st=1n;
+    if(a.length===1)e=toInt(a[0],'range()'); else if(a.length>=2){s=toInt(a[0],'range()');e=toInt(a[1],'range()');if(a[2]!==undefined)st=toInt(a[2],'range()')} else fail('TypeError','range() vuole almeno un argomento');
+    if(st===0n)fail('ValueError','il terzo argomento di range() non può essere zero');
+    const out=[]; if(st>0n){for(let i=s;i<e;i+=st){out.push(i);if(out.length>1e6)fail('MemoryError','range troppo grande')}}else{for(let i=s;i>e;i+=st){out.push(i);if(out.length>1e6)fail('MemoryError','range troppo grande')}}
+    return out;
+  },
+  int(a){
+    const v=a[0]; if(v===undefined)return 0n;
+    if(typeof v==='string'){const s=v.trim().replace(/_/g,'');if(!/^[+-]?\d+$/.test(s))fail('ValueError',`int() non riesce a convertire ${repr(v)} in un numero intero`);return BigInt(s)}
+    if(typeof v==='number'){if(!Number.isFinite(v))fail('OverflowError','non si può convertire inf o nan in int');return BigInt(Math.trunc(v))}
+    if(typeof v==='boolean')return v?1n:0n; if(typeof v==='bigint')return v; fail('TypeError',`int() non accetta '${typeName(v)}'`);
+  },
+  float(a){
+    const v=a[0]; if(v===undefined)return 0;
+    if(typeof v==='string'){const s=v.trim().toLowerCase();if(/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/.test(s))return Number(s);if(/^[+-]?inf(inity)?$/.test(s))return s[0]==='-'?-Infinity:Infinity;if(s==='nan')return NaN;fail('ValueError',`float() non riesce a convertire ${repr(v)} in un numero`)}
+    if(isNumLike(v))return Number(toNum(v)); fail('TypeError',`float() non accetta '${typeName(v)}'`);
+  },
+  str(a){return a.length?str(a[0]):''},
+  bool(a){return a.length?truthy(a[0]):false},
+  list(a){return a.length?[...iterList(a[0])]:[]},
+  tuple(a){return new Tup(a.length?[...iterList(a[0])]:[])},
+  dict(a,kw){const d=new PyDict();if(a[0]){if(a[0] instanceof PyDict)a[0].entries().forEach(([k,v])=>d.set(k,v));else for(const p of iterList(a[0])){const q=iterList(p);d.set(q[0],q[1])}}for(const k in kw)d.set(k,kw[k]);return d},
+  abs(a){const v=toNum(a[0]);if(typeof v==='bigint')return v<0n?-v:v;if(typeof v==='number')return Math.abs(v);fail('TypeError',`abs() non accetta '${typeName(a[0])}'`)},
+  *min(a,kw,I,env){return yield* minmax(a,kw,I,env,-1)},
+  *max(a,kw,I,env){return yield* minmax(a,kw,I,env,1)},
+  sum(a){let t=a.length>1?a[1]:0n;for(const x of iterList(a[0]))t=binop('+',t,x);return t},
+  *sorted(a,kw,I,env){
+    const items=[...iterList(a[0])],keys=[]; for(const x of items)keys.push(kw.key?yield* I.callFn(kw.key,[x],{},env):x);
+    const rev=truthy(kw.reverse===undefined?false:kw.reverse); const pairs=items.map((x,i)=>[keys[i],x]);
+    pairs.sort((p,q)=>rev?-cmp(p[0],q[0]):cmp(p[0],q[0])); return pairs.map(p=>p[1]);
+  },
+  reversed(a){return [...iterList(a[0])].reverse()},
+  enumerate(a,kw){const s=a[1]!==undefined?toInt(a[1]):(kw.start!==undefined?toInt(kw.start):0n);return iterList(a[0]).map((x,i)=>new Tup([s+BigInt(i),x]))},
+  zip(a){const ls=a.map(iterList);const n=ls.length?Math.min(...ls.map(l=>l.length)):0;const o=[];for(let i=0;i<n;i++)o.push(new Tup(ls.map(l=>l[i])));return o},
+  round(a){
+    const x=a[0],nd=a[1]; if(isNumLike(x)&&typeof toNum(x)==='bigint')return toNum(x);
+    if(typeof x!=='number')fail('TypeError',`round() non accetta '${typeName(x)}'`);
+    const rnd=v=>{const f=Math.floor(v),d=v-f;return d<0.5?f:d>0.5?f+1:(f%2===0?f:f+1)};
+    if(nd===undefined||nd===null)return BigInt(rnd(x)); const m=Math.pow(10,Number(nd)); return rnd(x*m)/m;
+  },
+  type(a){return new TypeObj(typeName(a[0]))},
+  any(a){return iterList(a[0]).some(truthy)},
+  all(a){return iterList(a[0]).every(truthy)},
+  ord(a){return BigInt(a[0].codePointAt(0))},
+  chr(a){return String.fromCodePoint(Number(a[0]))},
+};
+const BUILTINS={}; for(const k of Object.keys(BI))BUILTINS[k]=new Builtin(k,BI[k]);
+const MUT=new Set(['append','extend','insert','pop','remove','sort','reverse','clear','update','setdefault']);
+const STR={
+  upper:s=>s.toUpperCase(),lower:s=>s.toLowerCase(),
+  capitalize:s=>s?s[0].toUpperCase()+s.slice(1).toLowerCase():s,
+  title:s=>s.toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()),
+  strip:(s,a)=>a.length?s.replace(new RegExp('^['+a[0].replace(/[\]\\^-]/g,'\\$&')+']+|['+a[0].replace(/[\]\\^-]/g,'\\$&')+']+$','g'),''):s.trim(),
+  lstrip:s=>s.trimStart(),rstrip:s=>s.trimEnd(),
+  split(s,a){const sep=a[0];if(sep===undefined||sep===null)return s.trim()===''?[]:s.trim().split(/\s+/);if(sep==='')fail('ValueError','il separatore è vuoto');return s.split(sep)},
+  join(s,a){return iterList(a[0]).map(x=>{if(typeof x!=='string')fail('TypeError',`join() vuole solo stringhe, ma ha trovato '${typeName(x)}'`);return x}).join(s)},
+  replace:(s,a)=>s.split(a[0]).join(a[1]),
+  startswith:(s,a)=>s.startsWith(a[0]),endswith:(s,a)=>s.endsWith(a[0]),
+  find:(s,a)=>BigInt(s.indexOf(a[0])),
+  index(s,a){const i=s.indexOf(a[0]);if(i<0)fail('ValueError','sottostringa non trovata');return BigInt(i)},
+  count:(s,a)=>BigInt(a[0]===''?s.length+1:s.split(a[0]).length-1),
+  isdigit:s=>/^\d+$/.test(s),isalpha:s=>/^\p{L}+$/u.test(s),isupper:s=>s!==s.toLowerCase()&&s===s.toUpperCase(),islower:s=>s!==s.toUpperCase()&&s===s.toLowerCase(),
+  zfill:(s,a)=>s.padStart(Number(a[0]),'0'),
+  format(s,a){let n=0;return s.replace(/\{(\d*)(?::([^}]*))?\}/g,(m,i,sp)=>{const k=i===''?n++:+i;if(k>=a.length)fail('IndexError','format(): mancano dei valori');return fmtSpec(a[k],sp||'')})},
+};
+const LIST={
+  append:(l,a)=>{l.push(a[0]);return null},
+  extend:(l,a)=>{l.push(...iterList(a[0]));return null},
+  insert:(l,a)=>{let i=Number(toNum(a[0]));if(i<0)i=Math.max(0,i+l.length);l.splice(Math.min(i,l.length),0,a[1]);return null},
+  pop(l,a){if(!l.length)fail('IndexError','pop() su una lista vuota');const i=a.length?idxNorm(a[0],l.length,'lista'):l.length-1;return l.splice(i,1)[0]},
+  remove(l,a){const i=l.findIndex(x=>eq(x,a[0]));if(i<0)fail('ValueError','remove(): il valore non è nella lista');l.splice(i,1);return null},
+  *sort(l,a,kw,I,env){
+    const keys=[];for(const x of l)keys.push(kw.key?yield* I.callFn(kw.key,[x],{},env):x);
+    const rev=truthy(kw.reverse===undefined?false:kw.reverse);const pairs=l.map((x,i)=>[keys[i],x]);
+    pairs.sort((p,q)=>rev?-cmp(p[0],q[0]):cmp(p[0],q[0]));pairs.forEach((p,i)=>{l[i]=p[1]});return null;
+  },
+  reverse:l=>{l.reverse();return null},
+  index(l,a){const i=l.findIndex(x=>eq(x,a[0]));if(i<0)fail('ValueError','index(): il valore non è nella lista');return BigInt(i)},
+  count:(l,a)=>BigInt(l.filter(x=>eq(x,a[0])).length),
+  copy:l=>[...l],clear:l=>{l.length=0;return null},
+};
+const DICT={
+  keys:d=>d.entries().map(e=>e[0]),values:d=>d.entries().map(e=>e[1]),items:d=>d.entries().map(e=>new Tup([e[0],e[1]])),
+  get(d,a){const e=d.get(a[0]);return e?e[1]:(a.length>1?a[1]:null)},
+  pop(d,a){const e=d.get(a[0]);if(!e){if(a.length>1)return a[1];fail('KeyError',`chiave non trovata: ${repr(a[0])}`)}d.del(a[0]);return e[1]},
+  update(d,a,kw){if(a[0] instanceof PyDict)a[0].entries().forEach(([k,v])=>d.set(k,v));for(const k in kw)d.set(k,kw[k]);return null},
+  setdefault(d,a){const e=d.get(a[0]);if(e)return e[1];const v=a.length>1?a[1]:null;d.set(a[0],v);return v},
+  copy(d){const n=new PyDict();d.entries().forEach(([k,v])=>n.set(k,v));return n},
+  clear(d){d.m.clear();return null},
+};
+const TUP={index(t,a){const i=t.a.findIndex(x=>eq(x,a[0]));if(i<0)fail('ValueError','valore non presente nella tupla');return BigInt(i)},count:(t,a)=>BigInt(t.a.filter(x=>eq(x,a[0])).length)};
+
+/* ===== Interprete a generatori: ogni istruzione è una pausa ===== */
+class Interp{
+  constructor(ast,stdin,max=100000){this.ast=ast;this.stdin=stdin||[];this.sp=0;this.out=[];this.notes=[];this.sidN=0;this.steps=0;this.max=max;this.g=new Env('globale',null);this.stack=[this.g]}
+  note(sid,t){this.notes.push({sid,t})}
+  *run(){return yield* this.block(this.ast,this.g)}
+  *pause(node,env,desc){
+    if(++this.steps>this.max)fail('RuntimeError',`il programma ha superato ${this.max} passi: forse c'è un ciclo infinito?`);
+    const sid=++this.sidN; env.sid=sid; yield {sid,line:node.line,depth:this.stack.length-1,desc}; return sid;
+  }
+  *block(stmts,env){for(const s of stmts){const r=yield* this.exec(s,env);if(r)return r}}
+  setVar(env,n,v){if(env.globals&&env.globals.has(n))this.g.vars.set(n,v);else env.vars.set(n,v)}
+  lookup(n,env){
+    for(let e=env;e;e=e.parent){if(e.vars.has(n))return e.vars.get(n)}
+    if(Object.prototype.hasOwnProperty.call(BUILTINS,n))return BUILTINS[n];
+    fail('NameError',`il nome '${n}' non è definito`);
+  }
+  *exec(s,env){
+    let sid;
+    try{
+      sid=yield* this.pause(s,env,describe(s,false));
+      switch(s.k){
+        case 'assign':{
+          const v=yield* this.ev(s.value,env); for(const t of s.targets)yield* this.assign(t,v,env);
+          const t0=s.targets[0];
+          this.note(sid,s.targets.length===1&&t0.k==='name'?`\`${t0.id}\` ora vale \`${repr(v)}\` (${typeName(v)}).`:`Assegnato \`${repr(v)}\` a \`${s.tsrc}\`.`);
+          return;
+        }
+        case 'aug':{
+          const cur=yield* this.ev(s.target,env),rhs=yield* this.ev(s.value,env),before=repr(cur); let r;
+          if(s.op==='+'&&Array.isArray(cur)&&Array.isArray(rhs)){cur.push(...rhs);r=cur}else r=binop(s.op,cur,rhs);
+          yield* this.assign(s.target,r,env); this.note(sid,`\`${s.tsrc}\` era \`${before}\` e diventa \`${repr(r)}\`.`); return;
+        }
+        case 'expr':yield* this.ev(s.e,env);return;
+        case 'if':{
+          const t=truthy(yield* this.ev(s.cond,env)),det=yield* this.condText(s.cond,s.csrc,env);
+          this.note(sid,`La condizione \`${s.csrc}\`${det?` (cioè \`${det}\`)`:''} è **${t?'Vera':'Falsa'}**${t?': entro nel blocco.':(s.orelse.length?': passo al ramo alternativo.':': salto il blocco.')}`);
+          if(t)return yield* this.block(s.body,env); if(s.orelse.length)return yield* this.block(s.orelse,env); return;
+        }
+        case 'while':{
+          for(;;){
+            const t=truthy(yield* this.ev(s.cond,env)),det=yield* this.condText(s.cond,s.csrc,env);
+            this.note(sid,`La condizione \`${s.csrc}\`${det?` (cioè \`${det}\`)`:''} è **${t?'Vera: eseguo il blocco.':'Falsa: il ciclo termina.'}**`);
+            if(!t)break;
+            const r=yield* this.block(s.body,env); if(r){if(r.sig==='break')break;if(r.sig==='return')return r}
+            sid=yield* this.pause(s,env,describe(s,true));
+          }
+          return;
+        }
+        case 'for':{
+          const items=iterList(yield* this.ev(s.iter,env)); let i=0;
+          for(;;){
+            if(i>0)sid=yield* this.pause(s,env,describe(s,true));
+            if(i>=items.length){this.note(sid,'Non ci sono altri elementi: il ciclo **termina**.');break}
+            yield* this.assign(s.target,items[i],env);
+            this.note(sid,`\`${s.tsrc}\` prende il valore \`${repr(items[i])}\` (elemento ${i+1} di ${items.length}).`);
+            const r=yield* this.block(s.body,env); i++;
+            if(r){if(r.sig==='break')break;if(r.sig==='return')return r}
+          }
+          return;
+        }
+        case 'def':{
+          const params=[]; for(const p of s.params)params.push({name:p.name,has:!!p.def,def:p.def?yield* this.ev(p.def,env):undefined});
+          this.setVar(env,s.name,new Func(s.name,params,s.body,env));
+          this.note(sid,`Funzione \`${s.name}(${s.params.map(p=>p.name).join(', ')})\` memorizzata: verrà eseguita solo quando la chiamerai.`); return;
+        }
+        case 'return':{
+          if(env===this.g)fail('SyntaxError',"'return' si può usare solo dentro una funzione");
+          const v=s.value?yield* this.ev(s.value,env):null;
+          this.note(sid,`La funzione restituisce \`${repr(v)}\` a chi l'ha chiamata e termina.`); return {sig:'return',val:v};
+        }
+        case 'del':{
+          for(const t of s.targets){
+            if(t.k==='name'){ if(!env.vars.has(t.id))fail('NameError',`il nome '${t.id}' non è definito`); env.vars.delete(t.id) }
+            else if(t.k==='index'){
+              const o=yield* this.ev(t.o,env); if(t.i.k==='slice')fail('TypeError','del con uno slice non è supportato in questa versione');
+              const i=yield* this.ev(t.i,env);
+              if(o instanceof PyDict){ if(!o.del(i))fail('KeyError',`chiave non trovata: ${repr(i)}`) }
+              else if(Array.isArray(o))o.splice(idxNorm(i,o.length,'lista'),1);
+              else fail('TypeError',`da un oggetto di tipo '${typeName(o)}' non si possono eliminare elementi`);
+            }else fail('SyntaxError','del funziona su una variabile o su un elemento (es. d["a"])');
+          }
+          this.note(sid,`Eliminato \`${s.tsrc}\`.`); return;
+        }
+        case 'break':this.note(sid,'Esco dal ciclo.');return {sig:'break'};
+        case 'continue':this.note(sid,'Salto il resto del blocco e passo al giro successivo.');return {sig:'continue'};
+        case 'pass':this.note(sid,'Niente da fare.');return;
+        case 'global':{ if(!env.globals)env.globals=new Set(); s.names.forEach(n=>env.globals.add(n)); this.note(sid,`Ora ${s.names.map(n=>'`'+n+'`').join(', ')} si riferisce alla variabile globale.`); return }
+      }
+    }catch(e){ if(e instanceof PyErr&&e.line==null)e.line=s.line; throw e }
+  }
+  *condText(n,csrc,env){
+    if(hasCall(n))return '';
+    if(n.k==='cmp'&&n.ops.length===1){
+      const l=yield* this.ev(n.first,env),r=yield* this.ev(n.ops[0][1],env),t=`${repr(l)} ${n.ops[0][0]} ${repr(r)}`;
+      return t===csrc?'':t;
+    }
+    return '';
+  }
+  *assign(t,v,env){
+    switch(t.k){
+      case 'name':this.setVar(env,t.id,v);return;
+      case 'index':{
+        const o=yield* this.ev(t.o,env); if(t.i&&t.i.k==='slice')fail('TypeError','non si può assegnare a uno slice in questa versione');
+        setIndex(o,yield* this.ev(t.i,env),v); return;
+      }
+      case 'tuple':case 'list':{
+        const vals=iterList(v);
+        if(vals.length!==t.items.length)fail('ValueError',vals.length>t.items.length?`troppi valori da spacchettare (ne servono ${t.items.length})`:`servono ${t.items.length} valori ma ce ne sono ${vals.length}`);
+        for(let i=0;i<vals.length;i++)yield* this.assign(t.items[i],vals[i],env); return;
+      }
+      default:fail('SyntaxError','a sinistra del segno = ci può essere solo una variabile, un indice o più variabili');
+    }
+  }
+  *callFn(f,args,kw,env){
+    if(f instanceof Func)return yield* this.callUser(f,args,kw,env);
+    if(f instanceof Builtin){let r=f.fn(args,kw,this,env);if(r&&typeof r==='object'&&typeof r.next==='function')r=yield* r;return r}
+    fail('TypeError',`un oggetto di tipo '${typeName(f)}' non si può chiamare come una funzione`);
+  }
+  *callUser(f,args,kw,env){
+    if(this.stack.length>200)fail('RecursionError','troppe chiamate annidate: la ricorsione non finisce mai?');
+    const e=new Env(f.name,f.env),ps=f.params;
+    if(args.length>ps.length)fail('TypeError',`${f.name}() accetta ${ps.length} argoment${ps.length===1?'o':'i'} ma ne hai passati ${args.length}`);
+    for(const k in kw)if(!ps.some(p=>p.name===k))fail('TypeError',`${f.name}() non ha un parametro chiamato '${k}'`);
+    ps.forEach((p,i)=>{
+      if(i<args.length)e.vars.set(p.name,args[i]);
+      else if(Object.prototype.hasOwnProperty.call(kw,p.name))e.vars.set(p.name,kw[p.name]);
+      else if(p.has)e.vars.set(p.name,p.def);
+      else fail('TypeError',`${f.name}() richiede l'argomento '${p.name}', che manca`);
+    });
+    this.note(env.sid,`Chiamata a \`${f.name}\`${ps.length?' con '+ps.map(p=>`${p.name} = ${repr(e.vars.get(p.name))}`).join(', '):''}: si crea un nuovo ambiente (frame) con le sue variabili.`);
+    e.sid=env.sid; this.stack.push(e); let res=null;
+    if(f.expr)res=yield* this.ev(f.expr,e);
+    else{const r=yield* this.block(f.body,e);res=r&&r.sig==='return'?r.val:null}
+    this.stack.pop(); return res;
+  }
+  *method(obj,name,args,kw,env){
+    const T=typeof obj==='string'?STR:Array.isArray(obj)?LIST:obj instanceof PyDict?DICT:obj instanceof Tup?TUP:null;
+    const m=T&&Object.prototype.hasOwnProperty.call(T,name)?T[name]:null;
+    if(!m)fail('AttributeError',`un oggetto di tipo '${typeName(obj)}' non ha il metodo '${name}'`);
+    let r=m(obj,args,kw,this,env); if(r&&typeof r==='object'&&typeof r.next==='function')r=yield* r; return r;
+  }
+  cmpOp(op,a,b){
+    switch(op){
+      case '==':return eq(a,b);case '!=':return !eq(a,b);
+      case '<':return cmp(a,b,'<')<0;case '>':return cmp(a,b,'>')>0;case '<=':return cmp(a,b,'<=')<=0;case '>=':return cmp(a,b,'>=')>=0;
+      case 'in':return contains(b,a);case 'not in':return !contains(b,a);
+      case 'is':return a===b;case 'is not':return a!==b;
+    }
+  }
+  *ev(n,env){
+    switch(n.k){
+      case 'lit':return n.v;
+      case 'name':return this.lookup(n.id,env);
+      case 'fstr':{
+        let s='';
+        for(const p of n.parts){
+          if(typeof p==='string'){s+=p;continue}
+          const v=yield* this.ev(p.e,env);
+          if(p.dbg)s+=p.dbg;
+          s+=p.conv==='r'?repr(v):(p.dbg&&!p.spec&&!p.conv)?repr(v):fmtSpec(v,p.spec);
+        }
+        return s;
+      }
+      case 'tuple':{const a=[];for(const x of n.items)a.push(yield* this.ev(x,env));return new Tup(a)}
+      case 'list':{const a=[];for(const x of n.items)a.push(yield* this.ev(x,env));return a}
+      case 'dict':{const d=new PyDict();for(const [k,v] of n.pairs){const kk=yield* this.ev(k,env);d.set(kk,yield* this.ev(v,env))}return d}
+      case 'unary':{
+        const v=yield* this.ev(n.e,env); if(!isNumLike(v))fail('TypeError',`l'operatore '${n.op}' non funziona su '${typeName(v)}'`);
+        const x=toNum(v); return n.op==='-'?-x:x;
+      }
+      case 'bin':{const a=yield* this.ev(n.l,env);const b=yield* this.ev(n.r,env);return binop(n.op,a,b)}
+      case 'bool':{const a=yield* this.ev(n.l,env);if(n.op==='and')return truthy(a)?yield* this.ev(n.r,env):a;return truthy(a)?a:yield* this.ev(n.r,env)}
+      case 'not':return !truthy(yield* this.ev(n.e,env));
+      case 'cmp':{
+        let l=yield* this.ev(n.first,env);
+        for(const [op,rn] of n.ops){const r=yield* this.ev(rn,env);if(!this.cmpOp(op,l,r))return false;l=r}
+        return true;
+      }
+      case 'ifexp':return truthy(yield* this.ev(n.cond,env))?yield* this.ev(n.a,env):yield* this.ev(n.b,env);
+      case 'index':{
+        const o=yield* this.ev(n.o,env);
+        if(n.i.k==='slice'){
+          const lo=n.i.lo?yield* this.ev(n.i.lo,env):null,hi=n.i.hi?yield* this.ev(n.i.hi,env):null,st=n.i.st?yield* this.ev(n.i.st,env):null;
+          return getSlice(o,lo,hi,st);
+        }
+        return getIndex(o,yield* this.ev(n.i,env));
+      }
+      case 'attr':{const o=yield* this.ev(n.o,env);fail('AttributeError',`un oggetto di tipo '${typeName(o)}' non ha l'attributo '${n.name}' (i metodi vanno chiamati con le parentesi)`)}
+      case 'lambda':{
+        const params=[];for(const p of n.params)params.push({name:p.name,has:!!p.def,def:p.def?yield* this.ev(p.def,env):undefined});
+        return new Func('<lambda>',params,null,env,n.body);
+      }
+      case 'listcomp':{
+        const out=[],ce=new Env(env.name,env); ce.sid=env.sid; yield* this.comp(n.clauses,0,n,ce,out); return out;
+      }
+      case 'call':{
+        const args=[],kw={}; let f,obj,isM=false;
+        if(n.f.k==='attr'){obj=yield* this.ev(n.f.o,env);isM=true}else f=yield* this.ev(n.f,env);
+        for(const a of n.args)args.push(yield* this.ev(a,env));
+        for(const [k,v] of n.kws)kw[k]=yield* this.ev(v,env);
+        if(isM){
+          const r=yield* this.method(obj,n.f.name,args,kw,env);
+          if(MUT.has(n.f.name)&&(Array.isArray(obj)||obj instanceof PyDict))this.note(env.sid,`\`${n.src}\` modifica l'oggetto, che ora vale \`${repr(obj)}\`.`);
+          return r;
+        }
+        return yield* this.callFn(f,args,kw,env);
+      }
+    }
+    fail('SyntaxError','espressione non supportata');
+  }
+  *comp(cl,i,n,env,out){
+    if(i===cl.length){out.push(yield* this.ev(n.e,env));return}
+    const c=cl[i];
+    if(c.cond){if(truthy(yield* this.ev(c.cond,env)))yield* this.comp(cl,i+1,n,env,out);return}
+    for(const x of iterList(yield* this.ev(c.iter,env))){yield* this.assign(c.target,x,env);yield* this.comp(cl,i+1,n,env,out)}
+  }
+}
+/* ===== Interfaccia ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const plain=s=>s.replace(/[`*]/g,'');
+const EXAMPLES=[
+ {n:'Somma dei primi numeri (for)',c:`# Somma dei numeri da 1 a 5
+totale = 0
+for n in range(1, 6):
+    totale = totale + n
+    print("n =", n, "totale =", totale)
+print("Risultato finale:", totale)
+`},
+ {n:'Tabellina con while e if',c:`# Tabellina del 3 con un ciclo while
+i = 1
+while i <= 5:
+    risultato = 3 * i
+    if risultato % 2 == 0:
+        print(3, "x", i, "=", risultato, "(pari)")
+    else:
+        print(3, "x", i, "=", risultato, "(dispari)")
+    i += 1
+`},
+ {n:'Liste, tuple e dizionari',c:`voti = [7, 5, 9, 6]
+voti.append(8)
+punto = (3, 4)
+x, y = punto
+studente = {"nome": "Giulia", "classe": "3A"}
+studente["media"] = sum(voti) / len(voti)
+for chiave, valore in studente.items():
+    print(chiave, "->", valore)
+quadrati = [v * v for v in voti if v > 5]
+print("Quadrati dei voti sopra il 5:", quadrati)
+`},
+ {n:'Funzione ricorsiva (fattoriale)',c:`def fattoriale(n):
+    if n <= 1:
+        return 1
+    return n * fattoriale(n - 1)
+
+risultato = fattoriale(4)
+print("4! =", risultato)
+`},
+ {n:'Numeri primi con una funzione',c:`def e_primo(n):
+    if n < 2:
+        return False
+    for d in range(2, n):
+        if n % d == 0:
+            return False
+    return True
+
+primi = []
+for k in range(2, 12):
+    if e_primo(k):
+        primi.append(k)
+print("Primi:", primi)
+`},
+ {n:'Dati dall\'utente con input()',c:`nome = input("Come ti chiami? ")
+eta = int(input("Quanti anni hai? "))
+print(f"Ciao {nome}, tra 10 anni avrai {eta + 10} anni")
+`,i:'Marco\n15'},
+];
+const HINTS={
+ NameError:'Controlla di aver creato la variabile prima di usarla e di aver scritto il nome nello stesso modo (maiuscole comprese).',
+ ZeroDivisionError:'Non si può dividere per zero: controlla il valore del divisore.',
+ IndexError:'Gli indici partono da 0: una lista di 3 elementi ha gli indici 0, 1 e 2.',
+ KeyError:'La chiave non esiste nel dizionario: controlla come è scritta o usa .get().',
+ TypeError:'Stai combinando tipi diversi (per esempio un numero e un testo). Usa int(), float() o str() per convertire.',
+ ValueError:'Il valore ha il tipo giusto ma un contenuto che non va bene.',
+ RecursionError:'Una funzione ricorsiva ha bisogno di un caso base che la fermi.',
+ SyntaxError:'Controlla i due punti, le parentesi e le virgolette.',
+ IndentationError:'Le righe di uno stesso blocco devono avere lo stesso rientro (4 spazi).',
+ EOFError:'Scrivi i valori nel riquadro «Input» sotto la consolle, uno per riga.',
+ RuntimeError:'Controlla che la condizione del ciclo prima o poi diventi falsa.',
+};
+const KWS='del|def|if|elif|else|while|for|in|return|break|continue|pass|and|or|not|is|True|False|None|global|lambda';
+const BIS='print|input|len|range|int|float|str|bool|list|tuple|dict|abs|min|max|sum|sorted|reversed|enumerate|zip|round|type|any|all|ord|chr';
+const HLRE=new RegExp(`(#.*$)|([fFrR]?"(?:[^"\\\\]|\\\\.)*"|[fFrR]?'(?:[^'\\\\]|\\\\.)*')|\\b(${KWS})\\b|\\b(\\d+\\.?\\d*)\\b|\\b(${BIS})\\b(?=\\()`,'g');
+function hl(line){
+  let out='',last=0,m; HLRE.lastIndex=0;
+  while((m=HLRE.exec(line))){
+    out+=esc(line.slice(last,m.index));
+    const cls=m[1]?'cm':m[2]?'st':m[3]?'kw':m[4]?'nm':'bi';
+    out+=`<span class="${cls}">${esc(m[0])}</span>`; last=m.index+m[0].length;
+  }
+  return out+esc(line.slice(last));
+}
+const st={mode:'edit',interp:null,gen:null,cards:[],bySid:new Map(),cur:null,done:false,err:null,auto:false,timer:null,lines:[],snap:{},lis:[],errLine:null,lastLine:null,outCount:0};
+
+function typeLabel(v){const t=typeName(v);return {NoneType:'None',function:'funzione',builtin_function_or_method:'funzione'}[t]||t}
+function valHtml(v){
+  if(Array.isArray(v)||v instanceof Tup){
+    const a=Array.isArray(v)?v:v.a; if(!a.length)return `<code class="sc">${v instanceof Tup?'()':'[]'}</code>`;
+    const shown=a.slice(0,40).map((x,i)=>`<div class="cell"><i>${i}</i><span>${esc(repr(x))}</span></div>`).join('');
+    return `<div class="cells">${shown}${a.length>40?`<span class="hint">… +${a.length-40}</span>`:''}</div>`;
+  }
+  if(v instanceof PyDict){
+    const e=v.entries(); if(!e.length)return '<code class="sc">{}</code>';
+    return `<div class="kv">${e.slice(0,30).map(([k,x])=>`<div><b>${esc(repr(k))}</b><span>→</span><span>${esc(repr(x))}</span></div>`).join('')}</div>`;
+  }
+  if(v instanceof Func||v instanceof Builtin)return `<code class="sc">${esc(repr(v))}</code>`;
+  return `<code class="sc">${esc(repr(v))}</code>`;
+}
+function renderVars(){
+  const I=st.interp; if(!I){$('vars').hidden=true;$('varsEmpty').hidden=false;return}
+  const frames=I.stack, snap={}; let html='', any=false;
+  frames.forEach((env,fi)=>{
+    if(!env.vars.size&&fi===0&&frames.length===1)return;
+    any=true; const rows=[];
+    for(const [k,v] of env.vars){
+      const key=fi+'|'+env.name+'|'+k, r=repr(v); snap[key]=r;
+      const chg=st.snap[key]!==r;
+      rows.push(`<div class="vrow${chg&&st.mode==='run'?' chg':''}"><div class="vn">${esc(k)}<small>${esc(typeLabel(v))}</small></div><div class="vv">${valHtml(v)}</div></div>`);
+    }
+    const title=fi===0?'Variabili globali':`Dentro la funzione ${esc(env.name)}`;
+    html+=`<div class="frame${fi===frames.length-1&&frames.length>1?' active':''}"><h3>${title}</h3>${rows.join('')||'<div class="vrow"><span class="hint">nessuna variabile</span></div>'}</div>`;
+  });
+  st.snap=snap; $('vars').innerHTML=html; $('vars').hidden=!any; $('varsEmpty').hidden=any;
+}
+function renderCon(){
+  const I=st.interp,el=$('con'); $('conForm').hidden=!st.waiting;
+  if(!I||(!I.out.length&&!st.err)){
+    el.innerHTML=st.mode==='run'?(st.done?'<span class="hint">Il programma non ha scritto nulla.</span>':(st.waiting?'':'<span class="caret"></span>')):'<span class="hint">L\'output di print() e le domande di input() compaiono qui.</span>';
+  }else{
+    let h=I.out.map(o=>o.k==='in'?`<span class="ci">${esc(o.t)}</span>`:esc(o.t)).join('');
+    if(st.err)h+=`${h&&!h.endsWith('\n')?'\n':''}<span class="ce">Errore alla riga ${st.err.line??'?'}\n${esc(st.err.type)}: ${esc(st.err.message)}</span>`;
+    else if(!st.done&&!st.waiting)h+='<span class="caret"></span>';
+    el.innerHTML=h;
+  }
+  const b=$('conBody'); b.scrollTop=b.scrollHeight;
+  if(st.waiting){const i=$('conIn'); if(document.activeElement!==i)i.focus({preventScroll:true})}
+}
+function renderLog(){
+  const has=st.cards.length>0; $('log').hidden=!has; $('logEmpty').hidden=has; if(!has)return;
+  $('log').innerHTML=st.cards.map(c=>{
+    const ind=`margin-left:${Math.min(c.depth||0,5)*16}px`;
+    if(c.state==='end')return `<article class="st-card end"><p><b>Programma terminato.</b> ${esc(c.text||'')}</p></article>`;
+    if(c.state==='error')return `<article class="st-card error"><p><b>${esc(c.type)}</b> alla riga ${c.line??'?'}: ${esc(c.msg)}</p><p>${esc(HINTS[c.type]||'')}</p></article>`;
+    const hd=`<div class="hd"><span class="rn">Riga ${c.line}</span><span class="cs">${esc(c.code)}</span></div>`;
+    if(c.state==='next')return `<article class="st-card next" style="${ind}">${hd}<p><span class="tag">Ora</span>${md(c.desc)}</p>${c.waiting?'<p><b>Il programma aspetta la tua risposta:</b> scrivila nella consolle e premi Invio.</p>':''}</article>`;
+    const body=c.notes.length?c.notes.map(n=>`<p>${md(n)}</p>`).join(''):`<p class="m">${md(c.desc)}</p>`;
+    return `<article class="st-card" style="${ind}">${hd}${body}</article>`;
+  }).join('');
+  const b=$('logBody'); b.scrollTop=b.scrollHeight;
+}
+function buildView(){
+  $('view').innerHTML=st.lines.map((l,i)=>`<li><span class="ln">${i+1}</span><span class="tx">${hl(l)||' '}</span></li>`).join('');
+  st.lis=[...$('view').children];
+}
+function renderLines(){
+  st.lis.forEach((li,i)=>{const n=i+1;li.className=st.errLine===n?'bad':(st.cur&&st.cur.line===n)?'now':(st.lastLine===n?'was':'')});
+  const li=st.cur?st.lis[st.cur.line-1]:(st.errLine?st.lis[st.errLine-1]:null); const b=$('codeBody');
+  if(li){const t=li.offsetTop,h=li.offsetHeight; if(t<b.scrollTop+20)b.scrollTop=t-40; else if(t+h>b.scrollTop+b.clientHeight-20)b.scrollTop=t+h-b.clientHeight+40}
+}
+function renderStatus(){
+  const s=$('status'); let t='Pronto',c='';
+  if(st.mode==='run'){ if(st.err){t='Errore';c='bad'} else if(st.done){t='Terminato';c='end'} else if(st.waiting){t='In attesa della tua risposta';c='run'} else {t=st.auto?'In esecuzione automatica':'In pausa';c='run'} }
+  s.textContent=t; s.className='status '+c;
+  const run=st.mode==='run',live=run&&!st.done;
+  $('bStart').textContent=run?'↺ Ricomincia':'▶ Avvia';
+  const w=st.waiting; $('bStep').disabled=(run&&st.done)||w; $('bAll').disabled=(run&&st.done)||w;
+  $('bAuto').textContent=st.auto?'⏸ Pausa':'⏵ Esegui e commenta'; $('bAuto').disabled=(run&&st.done&&!st.auto)||w;
+  $('bEdit').disabled=!run;
+}
+function render(){renderLog();renderVars();renderCon();renderLines();renderStatus();syncClear()}
+
+function setMode(m){
+  st.mode=m; const run=m==='run';
+  $('src').hidden=run; $('view').hidden=!run; $('codeBody').scrollTop=0;
+}
+function showErr(msg){const e=$('err');e.hidden=!msg;e.textContent=msg||''}
+function drain(){
+  const I=st.interp; if(!I)return;
+  for(const n of I.notes){const c=st.bySid.get(n.sid);if(c)c.notes.push(n.t)}
+  I.notes.length=0;
+}
+function newPause(p){
+  if(st.cur){st.cur.state='done';st.lastLine=st.cur.line}
+  const c={sid:p.sid,line:p.line,depth:p.depth,desc:p.desc,notes:[],state:'next',code:(st.lines[p.line-1]||'').trim()};
+  st.cards.push(c); st.bySid.set(p.sid,c); st.cur=c;
+  if(st.cards.length>400){const o=st.cards.shift();st.bySid.delete(o.sid)}
+}
+function finishRun(){
+  st.done=true; if(st.cur){st.cur.state='done';st.lastLine=st.cur.line;st.cur=null}
+  st.cards.push({state:'end',text:st.interp.out.length?'Controlla la consolle per vedere cosa ha scritto.':(st.lines.some(l=>l.trim())?'':'Non c\'era nessuna istruzione da eseguire.')});
+}
+function failRun(e){
+  st.done=true; st.err=e; st.errLine=e.line; if(st.cur){st.cur.state='done'}; st.cur=null;
+  st.cards.push({state:'error',type:e.type,msg:e.message,line:e.line});
+}
+function advance(send){
+  let r;
+  try{r=st.gen.next(send)}
+  catch(e){
+    drain();
+    if(e instanceof PyErr)failRun(e);
+    else if(e instanceof RangeError)failRun(new PyErr('RecursionError','troppe chiamate annidate: la ricorsione non finisce mai?',st.cur?st.cur.line:null));
+    else failRun(new PyErr('Errore',String(e.message||e),st.cur?st.cur.line:null));
+    return 'error';
+  }
+  drain(); if(r.done){finishRun();return 'done'}
+  if(r.value&&r.value.need==='input'){st.waiting=true;if(st.cur)st.cur.waiting=true;return 'wait'}
+  newPause(r.value); return 'pause';
+}
+function stepOnce(){ if(st.done||st.waiting)return false; return advance()==='pause' }
+function submitInput(v){
+  if(!st.waiting)return; st.waiting=false; $('conIn').value=''; if(st.cur)st.cur.waiting=false;
+  const mode=st.resume; st.resume=null; const x=advance(v); render();
+  if(x==='wait'){st.resume=mode;return}
+  if(x==='pause'||x==='done'){
+    if(mode==='all'){runAll();return}
+    if(mode==='auto'&&x==='pause'){st.auto=true;renderStatus();st.timer=setTimeout(()=>tick(false),+$('speed').value);return}
+    speakLatest();
+  }
+}
+function start(){
+  stopAuto(); const src=$('src').value; let ast;
+  if(!src.trim()){showErr('Non c\'è ancora nessun codice: scrivilo nell\'editor, carica un file .py o scegli un esempio.');$('src').focus();return false}
+  try{ast=new Parser(src).program()}
+  catch(e){
+    if(!(e instanceof PyErr))throw e;
+    showErr(`${e.type} alla riga ${e.line}: ${e.message}. ${HINTS[e.type]||''}`);
+    const ls=src.split('\n'); let pos=0; for(let i=0;i<(e.line||1)-1&&i<ls.length;i++)pos+=ls[i].length+1;
+    const ta=$('src'); ta.focus(); ta.setSelectionRange(pos,pos+((ls[(e.line||1)-1]||'').length)); return false;
+  }
+  showErr('');
+  st.interp=new Interp(ast,[]); st.interp.interactive=true; st.waiting=false; st.resume=null;
+  st.gen=st.interp.run(); st.cards=[]; st.bySid=new Map(); st.cur=null; st.done=false; st.err=null; st.errLine=null; st.lastLine=null; st.snap={};
+  st.lines=src.split('\n'); buildView(); setMode('run'); stepOnce(); render(); return true;
+}
+function backToEdit(){stopAuto();st.interp=null;st.cards=[];st.bySid=new Map();st.cur=null;st.err=null;st.errLine=null;st.done=false;st.waiting=false;st.resume=null;st.snap={};setMode('edit');showErr('');render();$('src').focus()}
+function doStep(){
+  stopAuto(); if(st.mode!=='run'){start();return}
+  if(st.waiting){$('conIn').focus();return}
+  stepOnce(); if(st.waiting)st.resume='step'; render(); speakLatest();
+}
+function runAll(){
+  stopAuto(); if(st.mode!=='run'&&!start())return;
+  const t0=performance.now(); while(!st.done&&!st.waiting&&performance.now()-t0<4000)stepOnce();
+  if(st.waiting)st.resume='all'; render();
+}
+function stopAuto(){st.auto=false;clearTimeout(st.timer);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function toggleAuto(){
+  if(st.auto){stopAuto();renderStatus();return}
+  if(st.mode!=='run'){if(!start())return} else if(st.done)return;
+  st.auto=true; renderStatus(); tick(true);
+}
+function tick(first){
+  if(!st.auto)return;
+  if(!first){
+    const ok=stepOnce(); render();
+    if(st.waiting){st.resume='auto';st.auto=false;renderStatus();return}
+    if(!ok){st.auto=false;renderStatus();return}
+  }
+  const delay=+$('speed').value; const t=spokenText();
+  if($('speak').checked&&t&&speechOK()){
+    let fired=false; const next=()=>{if(fired)return;fired=true;clearTimeout(st.timer);st.timer=setTimeout(()=>tick(false),250)};
+    speak(t,next); st.timer=setTimeout(next,Math.max(delay,t.length*95+3500));
+  }else st.timer=setTimeout(()=>tick(false),delay);
+}
+function spokenText(){
+  const cs=st.cards.filter(c=>c.state!=='end'); const cur=st.cur; let prev=null;
+  for(let i=cs.length-1;i>=0;i--){if(cs[i]!==cur&&cs[i].state==='done'){prev=cs[i];break}}
+  const parts=[]; if(prev&&prev.notes.length)parts.push(prev.notes.join(' '));
+  if(cur)parts.push('Adesso: '+cur.desc); else{const l=st.cards[st.cards.length-1]; if(l&&l.state==='error')parts.push(`${l.type}: ${l.msg}`); else parts.push('Programma terminato.')}
+  return speakable(parts.join(' '));
+}
+/* testo da leggere: riscrive simboli e codice in parole */
+function speakable(s){
+  s=s.replace(/[`*]/g,'');
+  const map=[['==',' è uguale a '],['!=',' è diverso da '],['<=',' minore o uguale a '],['>=',' maggiore o uguale a '],['->',' porta a '],['+=',' più uguale a '],['-=',' meno uguale a '],['**',' elevato a '],['//',' diviso, parte intera, '],[' < ',' minore di '],[' > ',' maggiore di '],[' = ',' uguale a '],[' + ',' più '],[' - ',' meno '],[' * ',' per '],[' / ',' diviso '],[' % ',' resto della divisione per ']];
+  for(const [a,b] of map)s=s.split(a).join(b);
+  s=s.replace(/\[\]/g,'lista vuota').replace(/\{\}/g,'dizionario vuoto').replace(/\(\)/g,'')
+     .replace(/\bTrue\b/g,'vero').replace(/\bFalse\b/g,'falso').replace(/\bNone\b/g,'nessun valore')
+     .replace(/\bstr\b/g,'testo').replace(/\bint\b/g,'intero').replace(/\bfloat\b/g,'decimale').replace(/\bdict\b/g,'dizionario').replace(/\blist\b/g,'lista').replace(/\btuple\b/g,'tupla')
+     .replace(/(\d)\.(\d)/g,'$1 virgola $2').replace(/["'´]/g,'').replace(/[\[\]{}()]/g,', ').replace(/_/g,' ').replace(/\s*\n\s*/g,'. ')
+     .replace(/\s*:\s*/g,': ').replace(/\s+/g,' ').replace(/,\s*,/g,',').replace(/\s+([.,:])/g,'$1').replace(/,+\./g,'.').replace(/[,:]\s*$/,'').trim();
+  return s;
+}
+/* voci: sceglie la più naturale tra quelle italiane del dispositivo */
+let VOICES=[];
+function voiceScore(v){
+  let p=0; const n=v.name;
+  if(/natural|neural|online/i.test(n))p+=50; if(/premium|enhanced|avanzat|migliorat|siri/i.test(n))p+=40;
+  if(/google/i.test(n))p+=30; if(/elsa|isabella|diego|alice|luca|federica|paola|emma/i.test(n))p+=10;
+  if(/^it[-_]IT$/i.test(v.lang))p+=5; if(/compact|espeak/i.test(n))p-=30; return p;
+}
+function loadVoices(){
+  try{VOICES=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a))}catch(e){VOICES=[]}
+  const sel=$('voice'); let saved=''; try{saved=localStorage.getItem('pp-voice')||''}catch(e){}
+  sel.innerHTML=VOICES.map((v,i)=>`<option value="${i}">${esc(v.name.replace(/^Microsoft /,'').replace(/ - Italian.*$/,''))}</option>`).join('');
+  const k=VOICES.findIndex(v=>v.name===saved); sel.value=String(k>=0?k:0); sel.hidden=!VOICES.length;
+}
+const speechOK=()=>{try{return !!(window.speechSynthesis&&window.SpeechSynthesisUtterance)}catch(e){return false}};
+function speak(t,done){
+  try{
+    speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); const v=VOICES[+$('voice').value];
+    u.voice=v||null; u.lang=v?v.lang:'it-IT'; u.rate=+$('rate').value||1; u.pitch=1; u.onend=done; u.onerror=done; speechSynthesis.speak(u);
+  }catch(e){done()}
+}
+function speakLatest(){if($('speak').checked&&speechOK()){speak(spokenText(),()=>{})}}
+
+/* eventi */
+$('bStart').onclick=()=>{start()};
+$('bStep').onclick=doStep;
+$('bAuto').onclick=toggleAuto;
+$('bAll').onclick=runAll;
+$('bEdit').onclick=backToEdit;
+$('conForm').onsubmit=e=>{e.preventDefault();submitInput($('conIn').value)};
+$('speed').onchange=()=>{if(st.auto){clearTimeout(st.timer);st.timer=setTimeout(()=>tick(false),+$('speed').value)}};
+$('speak').onchange=()=>{
+  const on=$('speak').checked; $('voiceBox').hidden=!on||!speechOK();
+  if(!on){try{speechSynthesis.cancel()}catch(e){}}else loadVoices();
+};
+$('voice').onchange=()=>{
+  try{localStorage.setItem('pp-voice',(VOICES[+$('voice').value]||{}).name||'')}catch(e){}
+  speak('Ciao, questa è la voce che leggerà i commenti.',()=>{});
+};
+try{if(speechOK()){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}}catch(e){}
+const ex=$('examples'); ex.innerHTML='<option value="">Scegli un esempio…</option>'+EXAMPLES.map((e,i)=>`<option value="${i}">${esc(e.n)}</option>`).join('');
+function loadExample(i){const e=EXAMPLES[i];$('src').value=e.c;ex.value=String(i);$('fname').hidden=true;if(st.mode==='run')backToEdit();else{showErr('');showInfo([]);render()}}
+ex.onchange=()=>{if(ex.value!=='')loadExample(+ex.value)};
+/* svuota il codice: con il pulsante o cancellando a mano */
+function codeCleared(){ex.value='';$('fname').hidden=true;showErr('');showInfo([])}
+function clearCode(){
+  stopAuto(); if(st.mode==='run')backToEdit();
+  $('src').value=''; codeCleared(); render(); $('src').focus();
+}
+function syncClear(){$('bClear').disabled=st.mode==='edit'&&$('src').value===''}
+$('bClear').onclick=clearCode;
+$('src').addEventListener('keydown',e=>{
+  const ta=e.target;
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end')}
+  else if(e.key==='Enter'){
+    const s=ta.selectionStart,before=ta.value.slice(0,s),ln=before.slice(before.lastIndexOf('\n')+1);
+    let ind=ln.match(/^ */)[0]; if(/:\s*$/.test(ln))ind+='    ';
+    e.preventDefault(); ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'&&!/^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName)&&st.mode==='run'){e.preventDefault();doStep()}
+});
+$('src').addEventListener('input',()=>{showErr('');if($('src').value.trim()==='')codeCleared();syncClear()});
+/* pulizia automatica del codice caricato o incollato */
+const CH=(...c)=>c.map(x=>String.fromCharCode(x)).join('');
+const RX={
+  inv:new RegExp('^'+CH(0xFEFF)+'|['+CH(0x200B)+'-'+CH(0x200D,0x2060)+']','g'),
+  nl:new RegExp('\\r\\n?|['+CH(0x2028,0x2029)+']','g'),
+  sp:new RegExp('['+CH(0xA0,0x2000)+'-'+CH(0x200A,0x202F,0x3000)+']','g'),
+  dq:new RegExp('['+CH(0x201C,0x201D,0x201E)+']','g'),
+  sq:new RegExp('['+CH(0x2018,0x2019)+']','g'),
+};
+function tidy(t,whole){
+  const notes=[];
+  if(/^\s*```[^\n]*\n/.test(t)){t=t.replace(/^\s*```[^\n]*\n/,'').replace(/\n\s*```\s*$/,'\n');notes.push('righe ``` del blocco di codice tolte')}
+  t=t.replace(RX.inv,'').replace(RX.nl,'\n');
+  if(/\t/.test(t)){t=t.replace(/\t/g,'    ');notes.push('tabulazioni convertite in 4 spazi')}
+  if(RX.sp.test(t)){t=t.replace(RX.sp,' ');notes.push('spazi speciali sostituiti')}
+  RX.sp.lastIndex=0;
+  if(RX.dq.test(t)||RX.sq.test(t)){RX.dq.lastIndex=0;RX.sq.lastIndex=0;t=t.replace(RX.dq,'"').replace(RX.sq,"'");notes.push('virgolette tipografiche sostituite con quelle normali')}
+  RX.dq.lastIndex=0;RX.sq.lastIndex=0;
+  if(/ +(\n|$)/.test(t)){t=t.replace(/ +$/gm,'');notes.push('spazi a fine riga tolti')}
+  if(whole){
+    const ls=t.split('\n').filter(l=>l.trim());
+    if(ls.length){
+      const ind=l=>l.match(/^ */)[0].length, m=Math.min(...ls.map(ind));
+      if(m>0){t=t.split('\n').map(l=>l.slice(Math.min(m,ind(l)))).join('\n');notes.push('rientro comune tolto')}
+    }
+    if(t.trim())t=t.replace(/\n+$/,'')+'\n';
+  }
+  return {text:t,notes};
+}
+let infoT=null;
+function showInfo(notes){
+  const e=$('info'); clearTimeout(infoT);
+  if(!notes||!notes.length){e.hidden=true;return}
+  e.textContent='Ho sistemato il codice: '+notes.join(', ')+'.'; e.hidden=false;
+  infoT=setTimeout(()=>{e.hidden=true},7000);
+}
+$('src').addEventListener('paste',e=>{
+  const raw=e.clipboardData&&e.clipboardData.getData('text/plain'); if(raw==null||raw==='')return;
+  e.preventDefault(); const ta=e.target;
+  const empty=ta.value.trim()===''||(ta.selectionStart===0&&ta.selectionEnd===ta.value.length);
+  const r=tidy(raw,empty);
+  ta.setRangeText(r.text,ta.selectionStart,ta.selectionEnd,'end');
+  showErr(''); showInfo(r.notes);
+});
+/* caricamento file .py (pulsante o trascinamento) */
+function loadFile(f){
+  if(!f)return;
+  if(f.size>200*1024){showErr('Il file è troppo grande: il limite è 200 KB.');return}
+  if(!/\.py$/i.test(f.name)&&!/^text\//.test(f.type)){showErr('Carica un file di testo Python (con estensione .py).');return}
+  const r=new FileReader();
+  r.onerror=()=>showErr('Non sono riuscito a leggere il file.');
+  r.onload=()=>{
+    const t=String(r.result);
+    if(t.includes('\u0000')){showErr('Questo file non sembra di testo: carica un file .py.');return}
+    if(st.mode==='run')backToEdit();
+    const tt=tidy(t,true); $('src').value=tt.text; showErr(''); showInfo(tt.notes);
+    const fn=$('fname'); fn.textContent='· '+f.name; fn.hidden=false; ex.value='';
+    $('src').scrollTop=0; render();
+  };
+  r.readAsText(f);
+}
+$('bLoad').onclick=()=>$('file').click();
+$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+const cb=$('codeBody');
+['dragenter','dragover'].forEach(n=>cb.addEventListener(n,e=>{e.preventDefault();cb.classList.add('drop')}));
+['dragleave','drop'].forEach(n=>cb.addEventListener(n,e=>{e.preventDefault();cb.classList.remove('drop')}));
+cb.addEventListener('drop',e=>loadFile(e.dataTransfer&&e.dataTransfer.files[0]));
+ex.addEventListener('change',()=>{$('fname').hidden=true});
+loadExample(0); render();
+</script>
+
+</body></html>
